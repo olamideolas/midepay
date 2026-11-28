@@ -2,6 +2,8 @@
 
 **Staging only; not production approval.** The owner reported registering an account during this work. Registration, identity and PIN onboarding for that new account were not independently verified. No owner PIN, OTP or password was requested, read or changed; no money was sent. Production Supabase was neither accessed nor changed.
 
+Owner-assisted follow-up: the owner explicitly confirmed email verification, PIN setup and dashboard access for the new account. This is owner-reported acceptance, not an independent identity/KYC or hosted PIN-transaction verification.
+
 ## Verified issue
 
 The shared `_verify_pin_and_audit` function initialized a timestamptz variable from `TIMEZONE('utc', NOW())`, which returns a timestamp without time zone. Assigning it back to timestamptz interprets that wall-clock value in the caller's current time zone. A caller-selected zone could therefore shift the instant used to create/check a 15-minute PIN lock.
@@ -27,6 +29,8 @@ The application chain now contains **30 migrations**. Hosted staging additionall
 | Hosted helper config | Existing search path retained plus TimeZone=UTC |
 | Hosted helper ACL | Unchanged: postgres and service_role execute only |
 | Hosted active locks / payout dispatch | 0 / false before and after repair |
+
+[GitHub financial safety run 46203962317](https://github.com/olamideolas/midepay/actions/runs/46203962317) completed successfully for code commit `665b2ab`, including its native PostgreSQL step and the migration/authorization/payment regressions. This is independent hosted CI evidence in addition to the local runs above; it does not represent a production deployment.
 
 Dedicated regressions cover five-strike persistence, actual 15-minute lock duration, correct and wrong PIN rejection plus rotation blocking under UTC, Honolulu, Los Angeles, Lagos, Kolkata and Kiritimati; lock creation in non-UTC zones; expiry and strike reset; bcrypt cost/salt format; unreadable PIN-hash columns; required current PIN for rotation; frozen-account denial; missing-session denial; unchanged ACLs; restored caller time zone; and absence of PIN values in audit metadata. Synthetic lock expiry is advanced by fixture data rather than sleeping for 15 minutes. This does not test a hosted PIN reset against the owner's account.
 
