@@ -243,3 +243,7 @@ The following capabilities are **intentionally disabled** in `20261116050000_aut
 3. **Corporate Batch Payroll (`execute_payroll_batch`, `execute_business_payroll` — `CORPORATE_PAYROLL_LEDGER_DISABLED`):** Requires a finalized corporate treasury ledger specification debiting funded `public.business_sub_accounts` (never personal `public.wallets`) with deterministic sorted wallet locking.
 4. **Supabase Auth Dashboard Verification:** Before enabling live client RPCs on staging or production, confirm in Supabase Dashboard (`Authentication -> Providers -> Email`) that **Confirm email** is enabled (`mailer_autoconfirm = false`) and the **Confirm signup** email template emits the 6-digit `{{ .Token }}` OTP.
 
+# Latest PIN security update — 28 November 2026
+
+See [PIN lockout review](MIDEPAY_PIN_REVIEW_20261128.md): repaired a reproduced caller-time-zone bypass in the shared PIN lockout helper, applied to staging only. All 30 application migrations passed across 34 local suites; native PostgreSQL passed 24 groups including concurrent PIN guesses and a synthetic backup restore. Production untouched; not launch approval.
+

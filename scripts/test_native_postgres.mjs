@@ -233,6 +233,20 @@ try{
   assert.ok(['applied','cancelled'].includes(status));assert.equal(Number(await bal(refundMember)),before-(status==='applied'?100:0));
   assert.equal(await scalar(`SELECT count(*) FROM private.refund_adjustment_journal WHERE request_id='${id}';`),status==='applied'?'1':'0');
  });
+ await test('parallel PIN guesses across time zones stop at five failures and preserve the lock',async()=>{
+  const pinUser='f3000000-0000-4000-8000-000000000001';
+  await sql(`INSERT INTO auth.users(id,email,email_confirmed_at) VALUES('${pinUser}','pin-race@native.invalid',now());SELECT attest_verified_email('${pinUser}','pin-race@native.invalid');`);
+  const pinCall=(expression,zone='UTC')=>sql(`BEGIN;SET LOCAL TIME ZONE '${zone}';SET LOCAL ROLE authenticated;SET LOCAL request.jwt.claim.sub='${pinUser}';SET LOCAL request.jwt.claims='{"session_id":"${pinUser}"}';SELECT ${expression};COMMIT;`);
+  assert.equal(result(await pinCall("set_user_transaction_pin('4829')")).success,true);
+  const zones=['UTC','Pacific/Honolulu','Pacific/Kiritimati','Asia/Kolkata'];
+  const results=(await Promise.all(Array.from({length:20},(_,i)=>pinCall("verify_user_transaction_pin('0000')",zones[i%zones.length])))).map(result);
+  assert.equal(results.filter(r=>r.code==='INVALID_PIN').length,4);
+  assert.equal(results.filter(r=>r.code==='PIN_LOCKED').length,16);
+  assert.equal(await scalar(`SELECT pin_failed_attempts FROM profiles WHERE id='${pinUser}'`),'5');
+  for(const zone of zones)assert.equal(result(await pinCall("verify_user_transaction_pin('4829')",zone)).code,'PIN_LOCKED');
+  const remaining=Number(await scalar(`SELECT extract(epoch FROM(pin_locked_until-clock_timestamp())) FROM profiles WHERE id='${pinUser}'`));assert.ok(remaining>880&&remaining<=901);
+  fs.writeFileSync(path.join(dir,'pin-lockout-evidence.json'),JSON.stringify({parallelRequests:20,invalidPin:4,locked:16,strikes:5,zones,correctPinStillLocked:true}));
+ });
  if(process.env.MIDEPAY_BACKUP_DRILL==='1')await test('local custom backup restores data, schema, policies and grants into a separate database',async()=>{
   // Only the disposable loopback cluster created above is used. No remote URLs accepted.
   const snapshot=async database=>{
