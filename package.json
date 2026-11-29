@@ -22,7 +22,11 @@
     "test:reconciliation": "node scripts/test_payment_reconciliation.mjs",
     "test:operator-review": "node scripts/test_operator_payment_review.mjs",
     "test:accounting": "node scripts/test_accounting_boundaries.mjs",
-    "test:provider-cases": "node scripts/test_provider_cases.mjs"
+    "test:provider-cases": "node scripts/test_provider_cases.mjs",
+    "mobile:build": "node scripts/build_mobile.cjs",
+    "android:sync": "npm run mobile:build && cap sync android",
+    "android:open": "cap open android",
+    "test:mobile": "node scripts/test_mobile_build.cjs"
   },
   "keywords": [
     "fintech",
@@ -33,9 +37,14 @@
   "author": "MidePay",
   "license": "MIT",
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@electric-sql/pglite": "0.5.10",
     "@supabase/supabase-js": "2.119.0",
     "nodemailer": "10.6.1",
     "pg": "8.16.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
   }
 }

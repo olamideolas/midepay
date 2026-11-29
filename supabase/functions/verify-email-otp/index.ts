@@ -8,9 +8,14 @@ export interface EmailOtpDependencies {
   attest?: (userId: string, email: string) => Promise<{ data: any; error: unknown }>;
 }
 function env(name: string): string { return (globalThis as any).Deno?.env?.get(name) ?? (globalThis as any).process?.env?.[name] ?? ''; }
+export function emailOtpAllowedOrigins(projectUrl: string, configured: string[]): string[] {
+  // Capacitor serves bundled Android assets from this origin. Never add it on production.
+  return projectUrl === 'https://ajbhsmcosxgymrtawlmd.supabase.co'
+    ? [...new Set([...configured, 'https://localhost'])] : configured;
+}
 export async function handleVerifyEmailOtp(req: Request, deps: EmailOtpDependencies = {}): Promise<Response> {
   const origin = req.headers.get('origin');
-  const allowed = deps.allowedOrigins ?? env('ALLOWED_ORIGINS').split(',').map(s => s.trim()).filter(Boolean);
+  const allowed = deps.allowedOrigins ?? emailOtpAllowedOrigins(env('SUPABASE_URL'), env('ALLOWED_ORIGINS').split(',').map(s => s.trim()).filter(Boolean));
   const headers: Record<string,string> = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Vary':'Origin'};
   if (origin && allowed.includes(origin)) headers['Access-Control-Allow-Origin']=origin;
   const respond=(status:number, body:unknown)=>new Response(JSON.stringify(body),{status,headers});

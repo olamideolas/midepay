@@ -6613,7 +6613,7 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker (`sw.js`)
-  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker) {
+  if (!window.Capacitor?.isNativePlatform?.() && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker) {
     const canRegisterSw =
       !window.location ||
       window.location.protocol === 'https:' ||

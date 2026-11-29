@@ -1,0 +1,6 @@
+/* Keep controls clear of Android system bars; the app remains usable with large text. */
+html { scroll-padding-top: env(safe-area-inset-top); }
+body { padding-bottom: env(safe-area-inset-bottom); }
+.site-header { padding-top: env(safe-area-inset-top); }
+.modal-overlay { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+#pwa-install-banner { display: none !important; }

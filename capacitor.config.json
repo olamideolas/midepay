@@ -1,0 +1,15 @@
+{
+  "appId": "com.midepay.demo",
+  "appName": "MidePay Demo",
+  "webDir": "mobile/www",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "loggingBehavior": "none"
+}

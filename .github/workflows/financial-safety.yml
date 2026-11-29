@@ -49,6 +49,8 @@ jobs:
           node scripts/test_dashboard_loading.cjs
           node scripts/test_dashboard_races.cjs
           node scripts/test_launch_source.cjs
+          node scripts/test_mobile_build.cjs
+          node scripts/test_mobile_otp.mjs
           node scripts/test_sensitive_sessions.mjs
           node scripts/test_staging_health.mjs
           node scripts/test_staging_monitor.mjs

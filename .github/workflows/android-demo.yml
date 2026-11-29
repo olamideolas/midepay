@@ -1,0 +1,67 @@
+name: Build Android demo
+on:
+  push:
+    branches: [fix-v46-migration-repair]
+    paths:
+      - 'android/**'
+      - 'mobile/**'
+      - 'capacitor.config.json'
+      - 'package*.json'
+      - 'scripts/build_mobile.cjs'
+      - 'scripts/test_mobile*'
+      - 'app.js'
+      - 'index.html'
+      - 'supabaseClient.js'
+      - 'style.css'
+      - 'ui-polish.*'
+      - '.github/workflows/android-demo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: midepay-android-demo
+  cancel-in-progress: false
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/fix-v46-migration-repair'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify staging-only bundle and native OTP boundaries
+        run: |
+          npm run test:mobile
+          node scripts/test_mobile_otp.mjs
+      - name: Copy bundled app into Android project
+        run: npm run android:sync
+      - name: Build and check Android demo
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
+      - name: Upload installable test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MidePay-Android-Demo
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve Android validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MidePay-Android-Reports
+          path: |
+            android/app/build/reports/
+            android/app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -27,3 +27,14 @@ work/staging-preview/
 
 # Supabase CLI local cache
 supabase/.temp/
+
+# Generated native web assets and local Android tooling
+mobile/www/
+mobile/.stage/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json

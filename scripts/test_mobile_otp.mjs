@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {emailOtpAllowedOrigins,handleVerifyEmailOtp} from '../supabase/functions/verify-email-otp/index.ts';
+const staging='https://ajbhsmcosxgymrtawlmd.supabase.co',web='https://midepay-staging-ola-f90f.vercel.app';
+const allowed=emailOtpAllowedOrigins(staging,[web]);assert.ok(allowed.includes('https://localhost'));assert.ok(allowed.includes(web));
+for(const target of ['https://pxdzdehocjnmxbuvipxu.supabase.co','https://other.example.invalid',''])assert.deepEqual(emailOtpAllowedOrigins(target,[web]),[web]);
+assert.ok(!allowed.includes('http://localhost'));assert.ok(!allowed.includes('https://localhost.evil.invalid'));
+let calls=0;const deps={allowedOrigins:allowed,consumeAttempt:async()=>{calls++;return{allowed:true}},verifyOtp:async()=>{calls++;return{data:null,error:'invalid'}},attest:async()=>{throw Error('Must not attest malformed code')}};
+let r=await handleVerifyEmailOtp(new Request('https://edge.invalid',{method:'OPTIONS',headers:{Origin:'https://localhost'}}),deps);assert.equal(r.status,204);assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://localhost');
+r=await handleVerifyEmailOtp(new Request('https://edge.invalid',{method:'POST',headers:{Origin:'https://localhost'},body:JSON.stringify({email:'fixture@example.invalid',token:'bad'})}),deps);assert.equal(r.status,400);assert.equal(calls,0);
+r=await handleVerifyEmailOtp(new Request('https://edge.invalid',{method:'OPTIONS',headers:{Origin:'https://localhost.evil.invalid'}}),deps);assert.equal(r.status,403);
+console.log('PASS staging-only native origin; production remains unchanged; malformed OTP never reaches verification or attestation');
