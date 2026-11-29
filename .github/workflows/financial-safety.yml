@@ -47,6 +47,7 @@ jobs:
           node scripts/test_admin_record_display.cjs
           node scripts/test_receipt_status.cjs
           node scripts/test_dashboard_loading.cjs
+          node scripts/test_dashboard_races.cjs
           node scripts/test_sensitive_sessions.mjs
           node scripts/test_staging_health.mjs
           node scripts/test_staging_monitor.mjs

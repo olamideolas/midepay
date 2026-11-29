@@ -439,12 +439,13 @@
     /**
      * Server-authoritative check against `public.profiles` for `role === 'executive'`
      */
-    async isUserExecutive() {
+    async isUserExecutive(expectedUserId = null) {
       if (!this.isConfigured() || !this.client) return false;
       try {
         const { data: userData, error: userErr } = await this.client.auth.getUser();
         const user = userData?.user;
         if (userErr || !user || !user.id || !isValidUuid(user.id)) return false;
+        if (expectedUserId && user.id !== expectedUserId) return false;
 
         const { data, error } = await this.client
           .from('profiles')
@@ -452,7 +453,7 @@
           .eq('id', user.id)
           .maybeSingle();
 
-        if (error || !data) return false;
+        if (error || !data || data.id !== user.id) return false;
         return data.role === 'executive' && data.is_frozen !== true;
       } catch (err) {
         console.warn('[MidePay] Executive role check notice:', err);

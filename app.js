@@ -573,10 +573,12 @@ async function checkExecutiveRoleFromDatabase(forceRefresh = false) {
   const currentIdentifier = state.user ? (state.user.id || state.user.email) : null;
   if (currentIdentifier !== _lastCheckedUserIdentifier) {
     _isExecutiveVerified = null;
+    _executiveCheckInFlight = null;
     _lastCheckedUserIdentifier = currentIdentifier;
     forceRefresh = true;
   }
 
+  if (!currentIdentifier || accountLogoutPending) return false;
   if (!forceRefresh && _isExecutiveVerified !== null && !_executiveCheckInFlight) {
     return _isExecutiveVerified;
   }
@@ -584,11 +586,15 @@ async function checkExecutiveRoleFromDatabase(forceRefresh = false) {
     return _executiveCheckInFlight;
   }
 
-  _executiveCheckInFlight = (async () => {
+  if (!currentIdentifier || accountLogoutPending) return false;
+  const isCurrent = captureAccountLoad(currentIdentifier, 'executive-role');
+  _executiveCheckInFlight = Promise.resolve().then(async () => {
+    if (!isCurrent()) return false;
     try {
       // 1. If Supabase is connected, query the database directly
       if (window.MidePayDB && window.MidePayDB.isConfigured() && window.MidePayDB.client) {
-        const isExec = await window.MidePayDB.isUserExecutive();
+        const isExec = await window.MidePayDB.isUserExecutive(state.user?.id);
+        if (!isCurrent()) return false;
         _isExecutiveVerified = (isExec === true);
         if (state.user) state.user.role = _isExecutiveVerified ? 'executive' : 'user';
         return _isExecutiveVerified;
@@ -605,20 +611,24 @@ async function checkExecutiveRoleFromDatabase(forceRefresh = false) {
       _isExecutiveVerified = false;
       return false;
     } catch (e) {
+      if (!isCurrent()) return false;
       console.warn('[MidePay Security] Database executive role verification notice:', e);
       _isExecutiveVerified = false;
       return false;
     } finally {
-      _executiveCheckInFlight = null;
+      if (isCurrent()) _executiveCheckInFlight = null;
     }
-  })();
+  });
 
   return _executiveCheckInFlight;
 }
 window.checkExecutiveRoleFromDatabase = checkExecutiveRoleFromDatabase;
 
 async function updateExecutiveNavButtons(forceRefresh = false) {
+  const epoch = accountLoadEpoch;
+  const owner = state.user?.id || state.user?.email;
   const isExec = await checkExecutiveRoleFromDatabase(forceRefresh);
+  if (epoch !== accountLoadEpoch || owner !== (state.user?.id || state.user?.email)) return false;
   const adminButtons = document.querySelectorAll(
     '#nav-open-admin-btn, #dash-open-admin-btn, #mobile-admin-btn, #footer-admin-btn, #nav-landing-admin-btn'
   );
@@ -1124,6 +1134,23 @@ function validDashboardWallet(wallet, userId) {
   const balance=wallet?.balance;
   return Boolean(wallet?.id && wallet.user_id === userId && wallet.currency === 'NGN' && /^\d{10}$/.test(wallet.nuban || '') && balance !== null && balance !== undefined && balance !== '' && Number.isFinite(Number(balance)) && Number(balance) >= 0 && Number.isSafeInteger(Math.round(Number(balance)*100)) && Math.abs(Number(balance)*100-Math.round(Number(balance)*100)) < 0.000001);
 }
+let accountLoadEpoch = 0;
+let accountLogoutPending = false;
+const accountLoadSequences = new Map();
+function invalidateAccountLoads() {
+  accountLoadEpoch++;
+  accountLoadSequences.clear();
+  if (typeof _isExecutiveVerified !== 'undefined') _isExecutiveVerified = null;
+  if (typeof _executiveCheckInFlight !== 'undefined') _executiveCheckInFlight = null;
+  if (typeof _lastCheckedUserIdentifier !== 'undefined') _lastCheckedUserIdentifier = null;
+}
+function captureAccountLoad(userId, channel) {
+  const epoch = accountLoadEpoch;
+  const sequence = (accountLoadSequences.get(channel) || 0) + 1;
+  accountLoadSequences.set(channel, sequence);
+  return () => !accountLogoutPending && Boolean(userId) && epoch === accountLoadEpoch &&
+    (state.user?.id || state.user?.email) === userId && accountLoadSequences.get(channel) === sequence;
+}
 function setDashboardLoadState(wallet, history) {
   state.walletLoadState=wallet;state.historyLoadState=history;
   const notice=document.getElementById('dashboard-data-notice'),message=document.getElementById('dashboard-data-message'),retry=document.getElementById('dashboard-data-retry');
@@ -1137,6 +1164,13 @@ function setDashboardLoadState(wallet, history) {
 
 // Query and Load Live Dashboard Data from Supabase
 async function loadDashboardData() {
+  const expectedUserId = state.user?.id;
+  const isCurrent = captureAccountLoad(expectedUserId, 'dashboard');
+  if (accountLogoutPending) return false;
+  if (!expectedUserId) {
+    if (isProductionEnv()) setDashboardLoadState('error','error');
+    return false;
+  }
   if (!window.MidePayDB || !window.MidePayDB.isConfigured() || !window.MidePayDB.client) {
     if (isProductionEnv()) setDashboardLoadState('error','error');
     return false;
@@ -1150,13 +1184,18 @@ async function loadDashboardData() {
     let isLiveAuthenticated = false;
     if (window.MidePayDB.client?.auth) {
       const { data } = await window.MidePayDB.client.auth.getUser();
+      if (!isCurrent()) return false;
       const authUser = data?.user;
+      if (authUser && authUser.id !== expectedUserId) throw new Error('Account changed during wallet refresh');
       if (authUser) {
         isLiveAuthenticated = true;
         currentUserId = authUser.id;
         const provisioned = await window.MidePayDB.ensureProfileAndWallet(authUser);
+        if (!isCurrent()) return false;
         const profile = provisioned?.profile || await window.MidePayDB.getProfile(authUser.id);
+        if (!isCurrent()) return false;
         const walletRow = provisioned?.wallet || await window.MidePayDB.getWallet(authUser.id);
+        if (!isCurrent()) return false;
         const name = profile?.full_name || authUser.user_metadata?.full_name || state.user?.fullName || authUser.email.split('@')[0];
         if (isProductionEnv() && (!profile || profile.id !== authUser.id || !validDashboardWallet(walletRow,authUser.id))) throw new Error('Wallet refresh unavailable');
         const nuban = walletRow?.nuban || (!isProductionEnv() ? state.user?.nuban : '') || '';
@@ -1191,6 +1230,7 @@ async function loadDashboardData() {
       .eq('currency', 'NGN')
       .maybeSingle();
 
+    if (!isCurrent()) return false;
     if (walletError || (isProductionEnv() && !validDashboardWallet(walletData,currentUserId))) {
       throw new Error('Wallet refresh unavailable');
     }
@@ -1220,6 +1260,7 @@ async function loadDashboardData() {
       .order('created_at', { ascending: false })
       .limit(25);
 
+    if (!isCurrent()) return false;
     const historyUnavailable = Boolean(txError || !Array.isArray(txData));
 
     if (!txError && Array.isArray(txData) && isLiveAuthenticated) {
@@ -1249,12 +1290,15 @@ async function loadDashboardData() {
     // 3. Hydrate user-specific Virtual Debit Cards, MideSave Vaults & Payroll History from Supabase
     if (isLiveAuthenticated && typeof window.loadUserVirtualCards === 'function') {
       await window.loadUserVirtualCards(currentUserId, state.user?.walletId || null, state.user?.fullName || 'MIDEPAY MEMBER');
+      if (!isCurrent()) return false;
     }
     if (typeof window.loadUserSavingsVaults === 'function') {
       await window.loadUserSavingsVaults(currentUserId);
+      if (!isCurrent()) return false;
     }
     if (typeof window.loadBusinessPayrollHistory === 'function') {
       await window.loadBusinessPayrollHistory(currentUserId);
+      if (!isCurrent()) return false;
     }
 
     setDashboardLoadState('ready', historyUnavailable ? 'error' : 'ready');
@@ -1272,6 +1316,7 @@ async function loadDashboardData() {
     }
     return true;
   } catch (err) {
+    if (!isCurrent()) return false;
     console.warn('[MidePay] Dashboard refresh unavailable');
     setDashboardLoadState('error','error');
     return false;
@@ -1447,13 +1492,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 5. Check for live Supabase session and load live data
   if (window.MidePayDB && window.MidePayDB.isConfigured()) {
+    const restoreEpoch = accountLoadEpoch;
+    const restoreMarker = localStorage.getItem('midepay_session');
+    const isCurrentRestore = () => !accountLogoutPending && restoreEpoch === accountLoadEpoch &&
+      Boolean(restoreMarker) && localStorage.getItem('midepay_session') === restoreMarker;
     window.MidePayDB.getCurrentUser().then(async (supaUser) => {
+      if (!isCurrentRestore()) return;
       // If user is intentionally logged out (no midepay_session), skip auto-restore
       const session = localStorage.getItem('midepay_session');
       if (!session) return;
       if (supaUser) {
         if (!supaUser.email_confirmed_at) {
           await window.MidePayDB.signOut();
+          if (!isCurrentRestore()) return;
           localStorage.removeItem('midepay_session');
           if (typeof window.openOtpVerificationModal === 'function') {
             window.openOtpVerificationModal({
@@ -1466,18 +1517,27 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
         const proof = await window.MidePayDB.client.rpc('get_email_verification_status');
+        if (!isCurrentRestore()) return;
         if (proof.error || !proof.data?.verified) {
           showView('login');
           const sent=await window.MidePayDB.requestEmailVerification(supaUser.email);
+          if (!isCurrentRestore()) return;
           window.openOtpVerificationModal({email:supaUser.email,challengeKind:'email',cooldown:sent.success?60:0,
             notice:sent.success?'Verify the fresh email code before restoring your session.':'Email verification required. Use Resend code to retry.'});
           return;
         }
         const provisioned = await window.MidePayDB.ensureProfileAndWallet(supaUser);
+        if (!isCurrentRestore()) return;
         const profile = provisioned?.profile || await window.MidePayDB.getProfile(supaUser.id);
+        if (!isCurrentRestore()) return;
         const wallet = provisioned?.wallet || await window.MidePayDB.getWallet(supaUser.id);
+        if (!isCurrentRestore()) return;
+        if (profile?.id !== supaUser.id || !validDashboardWallet(wallet, supaUser.id)) {
+          setDashboardLoadState('error', 'error');
+          return;
+        }
         const name = profile?.full_name || supaUser.user_metadata?.full_name || state.user?.fullName || supaUser.email.split('@')[0];
-        const userNuban = wallet?.nuban || state.user?.nuban || generateUserNuban();
+        const userNuban = wallet.nuban;
         const hasPin = Boolean(provisioned?.hasTransactionPin ?? profile?.has_transaction_pin);
         state.user = {
           id: supaUser.id,
@@ -1487,7 +1547,7 @@ document.addEventListener('DOMContentLoaded', () => {
           phone: profile?.phone || supaUser.user_metadata?.phone || '',
           tag: profile?.tag || state.user?.tag || `@${name.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '')}`,
           nuban: userNuban,
-          bank: wallet?.bank_name || 'MidePay / Providus Bank',
+          bank: wallet?.bank_name || 'MidePay wallet',
           role: profile?.role || 'user',
           isFrozen: profile?.is_frozen === true,
           hasTransactionPin: hasPin
@@ -1500,7 +1560,9 @@ document.addEventListener('DOMContentLoaded', () => {
         saveAccountToRegistry(state.user);
         syncUserToDashboard();
         await updateExecutiveNavButtons();
+        if (!isCurrentRestore()) return;
         await loadDashboardData();
+        if (!isCurrentRestore()) return;
         if (typeof window.enforceMandatoryPinOnboardingLock === 'function') {
           window.enforceMandatoryPinOnboardingLock(!hasPin);
         }
@@ -2054,6 +2116,10 @@ document.addEventListener('DOMContentLoaded', () => {
   window.enforceMandatoryPinOnboardingLock = enforceMandatoryPinOnboardingLock;
 
   async function completeVerifiedUserSession(supaUser, { fullName = '', phone = '', loginMethod = 'password_login' } = {}) {
+    if (accountLogoutPending) return false;
+    invalidateAccountLoads();
+    const loginEpoch = accountLoadEpoch;
+    const isCurrentLogin = () => !accountLogoutPending && loginEpoch === accountLoadEpoch;
     const realUserId = supaUser.id;
     if (typeof window.resetVirtualCardState === 'function') {
       window.resetVirtualCardState();
@@ -2064,10 +2130,13 @@ document.addEventListener('DOMContentLoaded', () => {
     state.transactions = [];
 
     const provisioned = await window.MidePayDB.ensureProfileAndWallet(supaUser, { fullName, phone });
+    if (!isCurrentLogin()) return false;
     const loginAudit = await window.MidePayDB.recordVerifiedLoginSession({ login_method: loginMethod });
+    if (!isCurrentLogin()) return false;
     if (!loginAudit?.success) {
       if (loginAudit?.code === 'EMAIL_OTP_REQUIRED') {
         const sent = await window.MidePayDB.requestEmailVerification(supaUser.email);
+        if (!isCurrentLogin()) return false;
         openOtpVerificationModal({email:supaUser.email, fullName, phone, challengeKind:'email', cooldown: sent.success ? 60 : 0,
           notice: sent.success ? 'Verify the fresh email code to continue.' : 'Email verification is required. Use Resend code to try again.'});
         return;
@@ -2075,7 +2144,9 @@ document.addEventListener('DOMContentLoaded', () => {
       throw new Error(loginAudit?.error || 'Login security verification unavailable.');
     }
     const profile = provisioned?.profile || await window.MidePayDB.getProfile(realUserId);
+    if (!isCurrentLogin()) return false;
     const wallet = provisioned?.wallet || await window.MidePayDB.getWallet(realUserId);
+    if (!isCurrentLogin()) return false;
 
     // A failed wallet read must never become a fabricated account or balance.
     const walletBalance = wallet?.balance;
@@ -2124,7 +2195,9 @@ document.addEventListener('DOMContentLoaded', () => {
     syncUserToDashboard();
     renderBalances();
     await updateExecutiveNavButtons();
+    if (!isCurrentLogin()) return false;
     await loadDashboardData();
+    if (!isCurrentLogin()) return false;
     showView('dashboard');
 
     // Display verified login security alert banner with timestamp & device metadata
@@ -2145,6 +2218,7 @@ document.addEventListener('DOMContentLoaded', () => {
       enforceMandatoryPinOnboardingLock(false);
       showToast(`Welcome, ${verifiedUser.fullName}! Your wallet dashboard is ready.`);
     }
+    return true;
   }
 
   if (otpVerifyForm) {
@@ -2423,6 +2497,8 @@ document.addEventListener('DOMContentLoaded', () => {
   async function handleLogout() {
     if (logoutInProgress) return;
     logoutInProgress = true;
+    invalidateAccountLoads();
+    accountLogoutPending = true;
     const controls = [dashLogoutBtn, navLogoutBtn, mobileLogoutBtn, adminLogoutBtn].filter(Boolean).map(el => ({ el, disabled: el.disabled }));
     controls.forEach(({ el }) => { el.disabled = true; });
     try {
@@ -2480,6 +2556,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally {
       controls.forEach(({ el, disabled }) => { el.disabled = disabled; });
       logoutInProgress = false;
+      accountLogoutPending = false;
     }
   }
   window.handleLogout = handleLogout;
@@ -4215,10 +4292,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Refresh notifications and requests
   async function refreshNotificationsAndRequests() {
     const currentUserId = state.user?.id;
+    const isCurrent = captureAccountLoad(currentUserId, 'notifications');
     if (!currentUserId || !window.MidePayDB) return;
 
     try {
       const allRequests = await window.MidePayDB.getPaymentRequests(currentUserId);
+      if (!isCurrent()) return;
 
       // 1. Pending requests where current user is the PAYER
       const pendingForMe = allRequests.filter(r => r.payer_id === currentUserId && r.status === 'pending');
@@ -5578,6 +5657,8 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
 
   async function loadUserVirtualCards(userId = null, walletId = null, holderName = null) {
     const targetUserId = userId || state.user?.id;
+    const isCurrent = captureAccountLoad(targetUserId, 'cards');
+    if (!isCurrent()) return [];
     const effectiveHolder = holderName || state.user?.fullName || 'MIDEPAY MEMBER';
     if (!targetUserId || !window.MidePayDB || typeof window.MidePayDB.ensureUserVirtualCards !== 'function') {
       return [];
@@ -5593,6 +5674,7 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
       cardHolderName: effectiveHolder
     });
 
+    if (!isCurrent()) return [];
     virtualCardState.userId = targetUserId;
     virtualCardState.cards = (rows || []).map(r => normalizeCardRow(r, effectiveHolder));
     const bucket = getCardsForActiveCurrency();
@@ -7137,13 +7219,17 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
 
   async function loadUserSavingsVaults(userId = null) {
     const targetUserId = userId || state.user?.id;
+    const isCurrent = captureAccountLoad(targetUserId, 'savings');
+    if (!isCurrent()) return [];
     if (!targetUserId || !window.MidePayDB || typeof window.MidePayDB.getSavingsVaults !== 'function') {
       mideSaveState.vaults = [];
       renderMideSaveVaults();
       return [];
     }
+    const vaults = await window.MidePayDB.getSavingsVaults(targetUserId);
+    if (!isCurrent()) return [];
     mideSaveState.userId = targetUserId;
-    mideSaveState.vaults = await window.MidePayDB.getSavingsVaults(targetUserId);
+    mideSaveState.vaults = vaults;
     renderMideSaveVaults();
     return mideSaveState.vaults;
   }
@@ -7645,12 +7731,16 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
 
   async function loadBusinessPayrollHistory(userId = null) {
     const targetUserId = userId || state.user?.id;
+    const isCurrent = captureAccountLoad(targetUserId, 'payroll');
+    if (!isCurrent()) return [];
     if (!targetUserId || !window.MidePayDB || typeof window.MidePayDB.getPayrollHistory !== 'function') {
       payrollState.runs = [];
       renderPayrollHistory();
       return [];
     }
-    payrollState.runs = await window.MidePayDB.getPayrollHistory(targetUserId);
+    const runs = await window.MidePayDB.getPayrollHistory(targetUserId);
+    if (!isCurrent()) return [];
+    payrollState.runs = runs;
     renderPayrollHistory();
     return payrollState.runs;
   }
