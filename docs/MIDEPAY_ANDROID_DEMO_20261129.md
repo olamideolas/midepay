@@ -29,3 +29,13 @@ A compiled APK is not a device-tested banking release. Before a demo distributio
 Browser-only print/download/share behavior needs Android device testing and may need a native implementation. Push notifications, biometrics, production-grade secure session storage, app links/payment callbacks, release signing, store listing and iOS are not implemented by this scaffold. Native checkout remains disabled until a verified native callback flow exists.
 
 Business, provider approval, domain and launch blockers in MIDEPAY_LAUNCH_CHECKLIST_20261129.md continue to apply. No store submission, paid account or production release is authorized by this work.
+
+## Verified build and delivery
+
+Code b598313 passed GitHub Build Android demo run https://github.com/olamideolas/midepay/actions/runs/46279685190 (assembleDebug and lintDebug), and financial-safety run https://github.com/olamideolas/midepay/actions/runs/46279685031. Seven mobile bundle groups and the staging-origin/OTP checks pass locally and in CI. The runtime dependency audit reported zero known published vulnerabilities; this is not a complete native security audit.
+
+Staging verify-email-otp version 15 is ACTIVE. Hosted checks: https://localhost preflight 204 with the exact allow-origin value; the existing stable web origin also 204; lookalike origin https://localhost.evil.invalid rejected 403; malformed native OTP rejected 400 before Auth work. No email, login, session, PIN, or money action was performed during these hosted checks. Production was untouched.
+
+Artifact MidePay-Android-Demo (ID 15317766614) contains app-debug.apk. The downloaded ZIP matches GitHub SHA-256 4712f7950ca4081ece6cc476ec01d1a94fdc03d29618bd8c9cee368f717764d0. Extracted APK: 5,936,030 bytes; SHA-256 bb64e53c5c57c46c63ed7becb190974a3a74ed07b2152a9e9c13722abc3ace86. Local delivery copy: Codex workspace artifacts/MidePay-Demo.apk. Inspection of the actual APK confirmed the approved staging URL, financial RPCs false, test checkout false, no service worker and no controlled payout harness.
+
+This APK is debug-signed for testing, not a Play Store release. CI's disposable debug signing key is not a managed update-signing strategy; later CI builds may require uninstall/reinstall, so use only a test account and do not rely on local app data being retained. The APK has not been installed on a physical Android device or emulator by the agent. Device launch, signup/OTP/PIN, native storage lifecycle and layout acceptance remain the next step for the owner. No App Store or Google Play submission was made.
