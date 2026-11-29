@@ -8,7 +8,7 @@ Android is the first mobile target selected by the owner. Capacitor 8.6.3 packag
 - Payments, payout checkout and general financial mutations remain disabled. The controlled payout harness and server/deployment files are excluded from the native bundle.
 - Native assets use https://localhost, a restrictive bundled CSP and no service worker. Android disables cleartext traffic, mixed content and app backup. Only INTERNET permission is requested. The existing MidePay icon is reused.
 - The email verifier permits this exact native origin only when running against the approved staging project. Existing configured web origins remain; other project targets get no native-origin addition. OTP ownership, rate limiting and server email-proof checks are unchanged.
-- The GitHub Build Android demo workflow creates a debug-signed test APK and runs Java unit tests and Android lint. It does not publish to Google Play, install on a device or build a production-signed release. Test APK artifacts expire after seven days.
+- The GitHub Build Android demo workflow creates a debug-signed test APK and runs Android lint. It does not publish to Google Play, install on a device or build a production-signed release. Test APK artifacts expire after seven days.
 
 Local prerequisites are incomplete: this PC has Java 8 and no detected Android SDK/Studio. Capacitor requires a modern JDK/SDK, so the APK is built by GitHub's isolated Android environment with Java 21. The Gradle wrapper distribution is pinned by the official SHA-256 checksum. CI and backend deployment results are recorded below after verification.
 

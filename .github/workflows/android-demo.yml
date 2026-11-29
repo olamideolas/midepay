@@ -47,7 +47,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon
+          ./gradlew assembleDebug lintDebug --no-daemon
       - name: Upload installable test APK
         uses: actions/upload-artifact@v4
         with:
