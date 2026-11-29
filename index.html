@@ -284,7 +284,7 @@
                 </div>
 
                 <div class="balance-amount-row">
-                  <span class="balance-amount" id="hero-balance-display">₦842,500.00</span>
+                  <span class="balance-amount" id="hero-balance-display">₦0.00</span>
                   <span class="balance-currency-chip">₦ NGN</span>
                 </div>
 
@@ -293,7 +293,7 @@
                     <span class="account-tag-label">MideTag:</span>
                     <span class="account-tag-val">@amina</span>
                   </div>
-                  <span class="bank-partner">Providus • 9048291048</span>
+                  <span class="bank-partner">Illustrative wallet</span>
                 </div>
               </div>
 
@@ -1398,7 +1398,7 @@
               <div class="payroll-form-row">
                 <div class="form-group" style="margin:0;">
                   <label for="payroll-staff-identifier" class="form-label">Staff MidePay 10-Digit NUBAN or @tag</label>
-                  <input type="text" id="payroll-staff-identifier" class="form-input" placeholder="e.g. 9048291048 or @tunde" autocomplete="off" required>
+                  <input type="text" id="payroll-staff-identifier" class="form-input" placeholder="Wallet ID or @tag" autocomplete="off" required>
                 </div>
                 <div class="form-group" style="margin:0;">
                   <label for="payroll-staff-role" class="form-label">Role / Department</label>
@@ -1791,8 +1791,8 @@
               <div style="display:flex; align-items:center; gap:0.6rem;">
                 <span class="badge-resolved-check">✓</span>
                 <div>
-                  <div style="font-weight:700; color:#FFF;" id="request-resolved-name">Chinedu Eze</div>
-                  <div style="font-size:0.75rem; color:#A7F3D0;" id="request-resolved-detail">@chinedu • 08023456781</div>
+                  <div style="font-weight:700; color:#FFF;" id="request-resolved-name">Recipient</div>
+                  <div style="font-size:0.75rem; color:#A7F3D0;" id="request-resolved-detail">Recipient details appear after verification</div>
                 </div>
               </div>
             </div>
@@ -1879,13 +1879,13 @@
             Request Sent!
           </h2>
           <p style="font-size:0.92rem; color:var(--text-secondary); max-width:320px; margin:0 auto 1.5rem auto;">
-            Your request for <strong style="color:#34D399;" id="req-success-amount-text">₦5,000.00</strong> was sent to <strong style="color:#FFF;" id="req-success-recipient-text">Chinedu Eze</strong>.
+            Your request for <strong style="color:#34D399;" id="req-success-amount-text">₦5,000.00</strong> was sent to <strong style="color:#FFF;" id="req-success-recipient-text">Recipient</strong>.
           </p>
 
           <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:12px; padding:1rem; text-align:left; margin-bottom:1.5rem; font-size:0.85rem;">
             <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
               <span style="color:var(--text-muted);">Recipient:</span>
-              <strong style="color:var(--text-primary);" id="req-success-name">Chinedu Eze</strong>
+              <strong style="color:var(--text-primary);" id="req-success-name">Recipient</strong>
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
               <span style="color:var(--text-muted);">Amount:</span>
@@ -2141,8 +2141,8 @@
         <div class="review-recipient-banner" style="margin-bottom: 1rem;">
           <div class="review-recipient-avatar" id="pin-recipient-avatar">AB</div>
           <div class="review-recipient-info">
-            <div class="review-recipient-name" id="pin-recipient-name">ADELEKE BABATUNDE</div>
-            <div class="review-recipient-bank" id="pin-recipient-bank">OPay • 9048291048</div>
+            <div class="review-recipient-name" id="pin-recipient-name">Recipient not verified</div>
+            <div class="review-recipient-bank" id="pin-recipient-bank">Recipient details appear after verification</div>
           </div>
         </div>
 
@@ -2240,14 +2240,14 @@
           <div class="success-amount-text" id="success-transfer-amount">₦5,000.00</div>
           <div class="success-recipient-badge">
             <span>Sent to</span>
-            <strong id="success-recipient-name">ADELEKE BABATUNDE</strong>
+            <strong id="success-recipient-name">Recipient not verified</strong>
           </div>
         </div>
 
         <div class="success-receipt-card">
           <div class="success-receipt-row">
             <span class="success-receipt-label">Recipient Account</span>
-            <span class="success-receipt-value" id="success-recipient-detail">OPay • 9048291048</span>
+            <span class="success-receipt-value" id="success-recipient-detail">Recipient details appear after verification</span>
           </div>
           <div class="success-receipt-row">
             <span class="success-receipt-label">Transaction Reference</span>
@@ -2486,7 +2486,7 @@
               id="airtime-phone" 
               class="form-input phone-field" 
               placeholder="801 234 5678" 
-              value="08031234567"
+              value=""
               required
             >
           </div>
@@ -2661,7 +2661,7 @@
                 class="form-input" 
                 placeholder="e.g. 0419 2847 291" 
                 maxlength="13" 
-                value="04192847291"
+                value=""
               >
               <button type="button" class="btn-verify-input" id="btn-verify-meter">Verify</button>
             </div>
@@ -2754,7 +2754,7 @@
                 id="cable-smartcard-input" 
                 class="form-input" 
                 placeholder="e.g. 1029 3847 56" 
-                value="1029384756"
+                value=""
               >
               <button type="button" class="btn-verify-input" id="btn-verify-cable">Verify</button>
             </div>
@@ -2853,7 +2853,7 @@
             </svg>
           </div>
           <div class="card-pan-row">
-            <span class="card-pan-number" id="card-pan-display">5399 &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 0000</span>
+            <span class="card-pan-number" id="card-pan-display">Unavailable</span>
             <button type="button" class="btn-pan-toggle" id="btn-toggle-pan" title="Show/Hide Full Card Number">👁</button>
           </div>
           <div class="card-bottom-row">

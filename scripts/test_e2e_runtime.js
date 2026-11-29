@@ -1517,7 +1517,7 @@ async function runAssertions() {
     /^90\d{8}$/.test(userANuban) &&
     userANuban === userAModalNuban &&
     userACardsInQuarantine.length === 0 &&
-    elementsById.get('card-pan-display').textContent === '5399 •••• •••• ••••',
+    elementsById.get('card-pan-display').textContent === 'Unavailable',
     `Completing 4-Digit PIN setup unlocks User A NUBAN (${userANuban}) with 0 plaintext PAN/CVV cards persisted (PCI Quarantine)`
   );
 
@@ -1756,6 +1756,12 @@ async function runAssertions() {
     sim.directWriteViolations.length === 0,
     `Zero direct table .insert()/.update()/.upsert()/.delete() violations across entire E2E session (${sim.directWriteViolations.length} violations)`
   );
+
+  elementsById.get('send-destination').value = 'MidePay';
+  elementsById.get('send-recipient').value = '9998887776';
+  await elementsById.get('btn-submit-transfer').click();
+  check(elementsById.get('send-form-error-text').textContent.includes('Verify the recipient'),
+    'An unknown 10-digit recipient cannot obtain a fabricated beneficiary name or advance to confirmation');
 
   check(runtimeErrors.length === baselineSecurityLogs, 'Zero unexpected console.error emissions across entire v4.7 E2E suite');
 

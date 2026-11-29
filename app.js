@@ -9,12 +9,12 @@ const state = {
   isBalanceHidden: false,
   activeFeatureTab: 'personal',
   user: null,
-  heroBalance: 842500.00,
-  dashBalance: 850000.00,
+  heroBalance: 0,
+  dashBalance: 0,
   txFilter: 'all',
   transactions: [],
   // CBN 100% Regulatory Compliance State
-  kycTier: 2, // 1 (Basic), 2 (Standard), 3 (Premium / Full KYC)
+  kycTier: 1, // 1 (Basic), 2 (Standard), 3 (Premium / Full KYC)
   dailySpent: 0.00,
   dailyLimit: 200000.00,
   isAccountFrozen: false
@@ -25,88 +25,7 @@ var loginForm = null;
 var loginErrorAlert = null;
 
 // Default Demo Transactions for Sandbox / Interactive Prototype Preview
-const DEFAULT_DEMO_TRANSACTIONS = [
-  {
-    id: 'tx-001',
-    ref: 'MP-TX-20260923-849102',
-    title: 'Transfer from Kuda Bank',
-    category: 'Bank Inflow',
-    sender: 'Kuda MFB • Chinedu Eze',
-    beneficiary: 'Olamide Olasunkanmi',
-    narration: 'Freelance Reimbursement',
-    date: 'Today, 3:15 PM',
-    type: 'inflow',
-    amount: 45000.00,
-    status: 'Successful'
-  },
-  {
-    id: 'tx-002',
-    ref: 'MP-TX-20260923-741920',
-    title: 'Payment to Jumia Nigeria',
-    category: 'Online Merchant',
-    sender: 'Olamide Olasunkanmi',
-    beneficiary: 'Jumia Nigeria Online Checkout',
-    narration: 'Office Electronics & Accessories',
-    date: 'Today, 1:40 PM',
-    type: 'outflow',
-    amount: 18500.00,
-    status: 'Successful'
-  },
-  {
-    id: 'tx-003',
-    ref: 'MP-TX-20260922-948201',
-    title: 'Flutterwave Payout',
-    category: 'Merchant Settlement',
-    sender: 'Flutterwave Technologies Ltd',
-    beneficiary: 'Olamide Olasunkanmi',
-    narration: 'Merchant Weekly Settlement Payout',
-    date: 'Yesterday, 6:10 PM',
-    type: 'inflow',
-    amount: 150000.00,
-    status: 'Successful'
-  },
-  {
-    id: 'tx-004',
-    ref: 'MP-TX-20260922-384910',
-    title: 'Cafe Neo • Victoria Island',
-    category: 'POS Payment',
-    sender: 'Olamide Olasunkanmi',
-    beneficiary: 'Cafe Neo Lagos VI (POS #4091)',
-    narration: 'Lunch & Coffee Order',
-    date: 'Yesterday, 11:20 AM',
-    type: 'outflow',
-    amount: 4850.00,
-    status: 'Successful'
-  },
-  {
-    id: 'tx-005',
-    ref: 'MP-TX-20260921-294819',
-    title: 'EKEDC Electricity Bill',
-    category: 'Electricity Utility',
-    sender: 'Olamide Olasunkanmi',
-    beneficiary: 'Eko Electric (EKEDC - 04192847291)',
-    narration: 'EKEDC Prepaid Meter Recharge',
-    date: '21 Sep 2026, 09:14 AM',
-    type: 'outflow',
-    amount: 15000.00,
-    status: 'Successful',
-    token: '4091 8291 0482 1948 2910',
-    units: '214.2 kWh'
-  },
-  {
-    id: 'tx-006',
-    ref: 'MP-TX-20260920-583920',
-    title: 'MTN Airtime & Data Bundle',
-    category: 'Mobile Network VTU',
-    sender: 'Olamide Olasunkanmi',
-    beneficiary: 'MTN Nigeria (08031234567)',
-    narration: 'Mobile Airtime & Data Bundle',
-    date: '20 Sep 2026, 04:30 PM',
-    type: 'outflow',
-    amount: 3000.00,
-    status: 'Successful'
-  }
-];
+const DEFAULT_DEMO_TRANSACTIONS = [];
 
 // Helper to validate standard UUID v4 format
 function isValidUuid(id) {
@@ -125,47 +44,10 @@ function escapeHtml(str) {
 }
 
 // Built-in verified member accounts (available instantly for login & transfers)
-const BUILTIN_REGISTERED_ACCOUNTS = [
-  {
-    id: 'a0000000-0000-4000-8000-000000000001',
-    fullName: 'Olamide Olasunkanmi',
-    email: 'olasunkanmiolamide15@gmail.com',
-    phone: '08139482019',
-    password: 'Password123!',
-    tag: '@olamide',
-    nuban: '9021849102',
-    bank: 'Providus Bank',
-    balance: 850000.00,
-    role: 'executive'
-  },
-  {
-    id: 'a0000000-0000-4000-8000-000000000002',
-    fullName: 'Chinedu Eze',
-    email: 'chinedu@midepay.ng',
-    phone: '08023456781',
-    password: 'password123',
-    tag: '@chinedu',
-    nuban: '9034821092',
-    bank: 'Providus Bank',
-    balance: 420000.00,
-    role: 'user'
-  },
-  {
-    id: 'a0000000-0000-4000-8000-000000000003',
-    fullName: 'Aisha Bello',
-    email: 'aisha@midepay.ng',
-    phone: '08145678902',
-    password: 'password123',
-    tag: '@aishabello',
-    nuban: '9058192041',
-    bank: 'Providus Bank',
-    balance: 675000.00,
-    role: 'user'
-  }
-];
+const BUILTIN_REGISTERED_ACCOUNTS = [];
 
 // Primary active user account
-const DEFAULT_PREVIEW_USER = BUILTIN_REGISTERED_ACCOUNTS[0];
+const DEFAULT_PREVIEW_USER = {};
 const DEFAULT_DEMO_USER = DEFAULT_PREVIEW_USER;
 
 // Features Data (Personal vs Business)
@@ -359,42 +241,10 @@ function loadUserTransactions() {
 }
 
 function findAccount(email, password = null) {
-  if (!email) return null;
+  // Cached profiles support display only; credentials are verified by Auth.
+  if (!email || password !== null) return null;
   const cleanEmail = email.trim().toLowerCase();
-  const registry = getAccountsRegistry();
-  
-  // 1. Check registry
-  let found = registry.find(u => u.email && u.email.toLowerCase() === cleanEmail);
-  if (found) {
-    if (!password) return found;
-    if (found.password === password) return found;
-    // For primary account owner, allow login and update stored password to match what they entered
-    if (cleanEmail === 'olasunkanmiolamide15@gmail.com' && password.length >= 6) {
-      found.password = password;
-      saveAccountToRegistry(found);
-      return found;
-    }
-  }
-
-  // 2. Check built-ins
-  const builtin = BUILTIN_REGISTERED_ACCOUNTS.find(u => u.email.toLowerCase() === cleanEmail);
-  if (builtin) {
-    if (!password || builtin.password === password || (cleanEmail === 'olasunkanmiolamide15@gmail.com' && password.length >= 6)) {
-      const u = { ...builtin, password: password || builtin.password };
-      saveAccountToRegistry(u);
-      return u;
-    }
-  }
-
-  // 3. Check legacy single slot
-  try {
-    const single = JSON.parse(localStorage.getItem('midepay_user') || 'null');
-    if (single && single.email && single.email.toLowerCase() === cleanEmail) {
-      if (!password || single.password === password) return single;
-    }
-  } catch (e) {}
-
-  return null;
+  return getAccountsRegistry().find(user => user?.email?.toLowerCase() === cleanEmail) || null;
 }
 
 // =========================================================================
@@ -544,21 +394,9 @@ window.enforceNoDemoControlsInProduction = enforceNoDemoControlsInProduction;
 // Ensure active session & balance for operations (Send, Airtime, Cable, Cards)
 function ensureUserSession() {
   enforceNoDemoControlsInProduction();
-  if (!state.user) {
-    if (isProductionEnv()) {
-      return;
-    }
-    const defaultUser = findAccount('olasunkanmiolamide15@gmail.com') || BUILTIN_REGISTERED_ACCOUNTS[0];
-    state.user = defaultUser;
-    state.dashBalance = (defaultUser.balance !== undefined && Number(defaultUser.balance) >= 0) ? Number(defaultUser.balance) : 0.00;
-    const localTxs = loadUserTransactions();
-    state.transactions = (localTxs && localTxs.length > 0) ? localTxs : [...DEFAULT_DEMO_TRANSACTIONS];
-    saveAccountToRegistry(defaultUser);
-    localStorage.setItem('midepay_session', JSON.stringify({ email: defaultUser.email, loggedIn: true }));
-    syncUserToDashboard();
-    renderBalances();
-    renderDashboardTransactions();
-  }
+  if (state.user) return true;
+  showView('login');
+  return false;
 }
 window.ensureUserSession = ensureUserSession;
 
@@ -600,14 +438,7 @@ async function checkExecutiveRoleFromDatabase(forceRefresh = false) {
         return _isExecutiveVerified;
       }
 
-      // 2. Offline simulation fallback ONLY when Supabase is not configured
-      if (state.user && state.user.email) {
-        const cleanEmail = state.user.email.toLowerCase().trim();
-        const account = findAccount(cleanEmail);
-        _isExecutiveVerified = (account && account.role === 'executive') || (cleanEmail === 'olasunkanmiolamide15@gmail.com');
-        return _isExecutiveVerified;
-      }
-
+      // A cached profile cannot authorize executive access.
       _isExecutiveVerified = false;
       return false;
     } catch (e) {
@@ -1248,7 +1079,7 @@ async function loadDashboardData() {
       if (state.dashBalance === undefined || state.dashBalance === null || state.dashBalance <= 0) {
         state.dashBalance = (state.user && state.user.balance !== undefined && Number(state.user.balance) > 0) 
           ? Number(state.user.balance) 
-          : 850000.00;
+          : 0;
       }
     }
 
@@ -1433,8 +1264,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const savedTxs = loadUserTransactions();
       if (savedTxs && savedTxs.length > 0) {
         state.transactions = savedTxs;
-      } else if (user.email.toLowerCase() === 'olasunkanmiolamide15@gmail.com') {
-        state.transactions = [...DEFAULT_DEMO_TRANSACTIONS];
       }
     }
   } else {
@@ -1644,29 +1473,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Direct Access Buttons (Platform Explore / Dashboard View)
   const openPlatformDirect = () => {
-    if (state.user) {
-      syncUserToDashboard();
-      renderBalances();
-      renderDashboardTransactions();
-      showView('dashboard');
-      showToast(`Welcome back, ${state.user.fullName}!`);
-    } else {
-      const user = findAccount('olasunkanmiolamide15@gmail.com') || getAccountsRegistry()[0];
-      if (user) {
-        state.user = user;
-        state.dashBalance = user.balance !== undefined ? Number(user.balance) : 850000.00;
-        state.transactions = [...DEFAULT_DEMO_TRANSACTIONS];
-        saveAccountToRegistry(user);
-        localStorage.setItem('midepay_session', JSON.stringify({ email: user.email, loggedIn: true }));
-        syncUserToDashboard();
-        renderBalances();
-        renderDashboardTransactions();
-        showView('dashboard');
-        showToast(`Welcome back, ${user.fullName}!`);
-      } else {
-        showView('login');
-      }
-    }
+    showView(state.user ? 'dashboard' : 'login');
   };
 
   if (heroDemoBtn) heroDemoBtn.addEventListener('click', openPlatformDirect);
@@ -2656,11 +2463,6 @@ document.addEventListener('DOMContentLoaded', () => {
       sendAmountInput.value = '5000';
       if (typeof sendFlowState !== 'undefined') sendFlowState.amount = 5000;
     }
-    const sendRecipientInput = document.getElementById('send-recipient');
-    if (sendRecipientInput && !sendRecipientInput.value && !(window.MidePayDB && window.MidePayDB.isProduction())) {
-      sendRecipientInput.value = '9048291048';
-      if (typeof triggerAccountResolution === 'function') triggerAccountResolution();
-    }
     const sendModalBalance = document.getElementById('transfer-modal-balance');
     if (sendModalBalance) {
       sendModalBalance.textContent = formatNaira(state.dashBalance);
@@ -2718,43 +2520,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (qaKyc) qaKyc.addEventListener('click', openKycModal);
   if (btnCloseKyc) btnCloseKyc.addEventListener('click', () => modalKyc?.classList.add('hidden'));
 
-  // CBN Tier 3 Upgrade simulation
+  // Verification is available only after an identity provider is connected.
   if (btnSubmitTier3Upgrade) {
     btnSubmitTier3Upgrade.addEventListener('click', () => {
-      if (window.MidePayDB?.isProduction()) {
-        showToast('Identity verification is not connected. Your verification tier has not changed.', 'error');
-        return;
-      }
-      btnSubmitTier3Upgrade.disabled = true;
-      btnSubmitTier3Upgrade.innerHTML = '<span>Verifying Identity & Proof of Address with NIBSS...</span>';
-
-      setTimeout(() => {
-        state.kycTier = 3;
-        state.dailyLimit = 5000000;
-        
-        const tier3Card = document.getElementById('kyc-tier-3-card');
-        const tier2Card = document.getElementById('kyc-tier-2-card');
-        const chipTier3 = document.getElementById('chip-tier-3-status');
-        const chipTier2 = document.getElementById('chip-tier-2-status');
-
-        if (tier3Card) tier3Card.classList.add('active-tier');
-        if (tier2Card) tier2Card.classList.remove('active-tier');
-        if (chipTier3) {
-          chipTier3.textContent = 'Active (Verified)';
-          chipTier3.className = 'kyc-tier-chip active';
-        }
-        if (chipTier2) {
-          chipTier2.textContent = 'Passed';
-          chipTier2.className = 'kyc-tier-chip';
-        }
-
-        btnSubmitTier3Upgrade.disabled = true;
-        btnSubmitTier3Upgrade.innerHTML = '<span>✓ Tier 3 Verified (Unlimited)</span>';
-
-        renderCbnKycStatus();
-        modalKyc?.classList.add('hidden');
-        showToast('🎉 Upgraded to CBN KYC Tier 3! Unlimited balance & ₦5M daily limit unlocked.');
-      }, 1200);
+      showToast('Identity verification is not connected. Your verification tier has not changed.', 'error');
     });
   }
 
@@ -2892,31 +2661,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------
   // INSTANT DIRECT WALLET TOP-UP REDIRECTOR (ZERO DEMO MUTATIONS IN PROD)
   // -------------------------------------------------------------
-  async function topUpDemoBalance(amount = 50000) {
-    if (isProductionEnv()) {
-      modalSend?.classList.add('hidden');
-      const modalAddEl = document.getElementById('modal-add-money');
-      modalAddEl?.classList.remove('hidden');
-      return;
-    }
-    if (window.MIDEPAY_SUPABASE_CONFIG && window.MIDEPAY_SUPABASE_CONFIG.GATEWAYS_LIVE === true) {
-      openLiveGatewayModal(amount);
-      return;
-    }
-    ensureUserSession();
-    const fundAmt = Number(amount) || 50000;
-    if (window.MidePayDB && window.MidePayDB.isConfigured() && state.user?.id) {
-      const res = await window.MidePayDB.recordDeposit({
-        userId: state.user.id,
-        amount: fundAmt,
-        idempotencyKey: newIdempotencyKey()
-      });
-      if (res && res.success) {
-        await rehydrateBalanceFromServer(res.newBalance);
-        if (typeof validateAmountInputs === 'function') validateAmountInputs();
-        showToast(`🎉 Credited ${formatNaira(fundAmt)} to your MidePay wallet!`);
-      }
-    }
+  async function topUpDemoBalance(amount = 10000) {
+    openLiveGatewayModal(amount);
   }
 
   enforceNoDemoControlsInProduction();
@@ -2969,38 +2715,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // SEND MONEY FLOW CONTROLLER (OPAY & PALMPAY UNIFIED INSTANT TRANSFER)
   // =========================================================================
-
-  // Sample Nigerian Beneficiaries mapped by account or bank
-  const SAMPLE_NIGERIAN_BENEFICIARIES = [
-    { nuban: '0123456789', name: 'ADELEKE BABATUNDE CHUKWUEMEKA' },
-    { nuban: '9048291048', name: 'ADELEKE BABATUNDE' },
-    { nuban: '1234567890', name: 'CHINWE BLESSING OKONKWO' },
-    { nuban: '2039485716', name: 'IBRAHIM DANLAMI MUSA' },
-    { nuban: '8147291039', name: 'OLUWASEUN DAVID ADEYEMI' },
-    { nuban: '9012345678', name: 'NGOZI CHIDIMMA EZE' },
-    { nuban: '7039281745', name: 'FATIMA ABUBAKAR BELLO' },
-    { nuban: '8023456789', name: 'EMMANUEL CHIBUZOR OKAFOR' },
-    { nuban: '6019283745', name: 'AISHA MOHAMMED YAKUBU' },
-    { nuban: '3049582716', name: 'FOLAKE OLUWATOYIN BAKARE' },
-    { nuban: '5019284736', name: 'KAYODE AYOMIDE OLATUNJI' }
-  ];
-
-  const NIGERIAN_FIRST_NAMES = ['ADELEKE', 'CHINWE', 'IBRAHIM', 'OLUWASEUN', 'NGOZI', 'EMMANUEL', 'FATIMA', 'AISHA', 'KAYODE', 'CHIDIEBERE', 'OLUMIDE', 'ZAINAB', 'BABATUNDE', 'FOLASHADE', 'TARI'];
-  const NIGERIAN_MIDDLE_NAMES = ['BABATUNDE', 'BLESSING', 'DANLAMI', 'DAVID', 'CHIDIMMA', 'CHIBUZOR', 'ABUBAKAR', 'MOHAMMED', 'AYOMIDE', 'VICTOR', 'KOLAPO', 'AMINA', 'CHUKWUMA', 'TITILAYO', 'EBI'];
-  const NIGERIAN_LAST_NAMES = ['CHUKWUEMEKA', 'OKONKWO', 'MUSA', 'ADEYEMI', 'EZE', 'OKAFOR', 'BELLO', 'YAKUBU', 'OLATUNJI', 'NWOSU', 'BALOGUN', 'USMAN', 'OGUNLESI', 'AJAYI', 'DICKSON'];
-
-  function resolveNubanBeneficiary(nuban) {
-    const found = SAMPLE_NIGERIAN_BENEFICIARIES.find(b => b.nuban === nuban);
-    if (found) return found.name;
-    let seed = 0;
-    for (let i = 0; i < nuban.length; i++) {
-      seed = (seed * 10 + parseInt(nuban[i], 10)) % 1000000;
-    }
-    const f = NIGERIAN_FIRST_NAMES[seed % NIGERIAN_FIRST_NAMES.length];
-    const m = NIGERIAN_MIDDLE_NAMES[Math.floor(seed / 7) % NIGERIAN_MIDDLE_NAMES.length];
-    const l = NIGERIAN_LAST_NAMES[Math.floor(seed / 13) % NIGERIAN_LAST_NAMES.length];
-    return `${f} ${m} ${l}`;
-  }
 
   // Active Send Flow State
   const sendFlowState = {
@@ -3324,7 +3038,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `Verified ${escapeHtml(bankInfo.bankName)} Account: <strong>${escapeHtml(nipRes.accountName)}</strong>`
           );
           if (recipientVerifyHint) {
-            recipientVerifyHint.textContent = `✓ Verified via NIBSS Instant Payment (NIP) switch (${bankInfo.bankName}).`;
+            recipientVerifyHint.textContent = `✓ Verified by the payment provider (${bankInfo.bankName}).`;
             recipientVerifyHint.classList.add('text-success');
           }
           if (sendFormError) sendFormError.classList.add('hidden');
@@ -3350,28 +3064,19 @@ document.addEventListener('DOMContentLoaded', () => {
         setResolvedBoxState(
           'notice',
           'ℹ',
-          `<span style="color:#BFDBFE; font-size:0.8rem;">External NIP bank name enquiry for <strong>${escapeHtml(bankInfo.bankName)}</strong> activates once Paystack/Flutterwave keys are connected (Nov 30). Enter any <strong>10-digit MidePay NUBAN</strong>, <strong>@tag</strong>, email, or phone for instant verified MidePay transfers.</span>`
+          `<span style="color:#BFDBFE; font-size:0.8rem;">External NIP bank name enquiry for <strong>${escapeHtml(bankInfo.bankName)}</strong> is unavailable in this environment. Enter a <strong>10-digit MidePay NUBAN</strong>, <strong>@tag</strong>, email, or phone to look up a MidePay member.</span>`
         );
         if (recipientVerifyHint) {
-          recipientVerifyHint.textContent = 'MidePay-to-MidePay 10-digit NUBAN, @tag, email & phone transfers are live 24/7.';
+          recipientVerifyHint.textContent = 'Look up a MidePay member by wallet ID, @tag, email or phone.';
           recipientVerifyHint.classList.remove('text-success');
         }
         return { resolved: false, reason: 'external_nip_pending_gateway_keys' };
       }
 
-      // Non-production local development simulation fallback
-      const simName = resolveNubanBeneficiary(cleanDigits);
-      sendFlowState.isAccountResolved = true;
-      sendFlowState.resolvedName = simName;
-      sendFlowState.recipientId = null;
-      sendFlowState.selectedBank = bankInfo.bankName;
-      setResolvedBoxState(
-        'verified',
-        '✓',
-        `<strong>${escapeHtml(simName)}</strong> <span style="color:#A7F3D0; font-size:0.75rem;">(Sandbox Beneficiary)</span>`
-      );
-      if (sendFormError) sendFormError.classList.add('hidden');
-      return { resolved: true, type: 'sandbox_nuban', accountName: simName };
+      sendFlowState.isAccountResolved = false;
+      sendFlowState.resolvedName = '';
+      setResolvedBoxState('error', '!', 'Recipient verification is unavailable. No recipient has been verified.');
+      return { resolved: false, reason: 'verification_unavailable' };
     }
 
     // 2. Check for @username Tag, Email, or Nigerian Phone lookup
@@ -3416,13 +3121,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return { resolved: false, reason: 'member_not_found' };
       }
 
-      const cleanTag = rawVal.replace(/^@/, '').toUpperCase();
-      sendFlowState.isAccountResolved = true;
+      sendFlowState.isAccountResolved = false;
       sendFlowState.recipientId = null;
-      sendFlowState.resolvedName = `${cleanTag} (MidePay Verified)`;
-      setResolvedBoxState('verified', '✓', `<strong>${escapeHtml(sendFlowState.resolvedName)}</strong>`);
-      if (sendFormError) sendFormError.classList.add('hidden');
-      return { resolved: true, type: 'sandbox_handle' };
+      sendFlowState.resolvedName = '';
+      setResolvedBoxState('error', '!', 'Member not found. No recipient has been verified.');
+      return { resolved: false, reason: 'member_not_found' };
     }
 
     // Incomplete input (< 10 digits and not @tag/email)
@@ -3551,30 +3254,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // If account hasn't finished resolving, resolve now
+      // Verify the current recipient on submission; an earlier lookup may belong to another input.
+      const submittingOwner = state.user?.id;
+      const submittingBank = sendDestination?.value;
+      await resolveRecipientEnquiry();
+      if (submittingOwner !== state.user?.id || submittingBank !== sendDestination?.value ||
+          rawRecipient !== (sendRecipient?.value || '').trim()) return;
       if (!sendFlowState.isAccountResolved || !sendFlowState.resolvedName) {
-        if (cleanDigits.length === 10) {
-          sendFlowState.isAccountResolved = true;
-          sendFlowState.resolvedName = resolveNubanBeneficiary(cleanDigits);
-          sendFlowState.accountNumber = cleanDigits;
-          sendFlowState.recipientId = null;
-        } else if (window.MidePayDB && typeof window.MidePayDB.findRecipient === 'function') {
-          const found = await window.MidePayDB.findRecipient(rawRecipient, state.user?.id);
-          if (found) {
-            sendFlowState.isAccountResolved = true;
-            sendFlowState.recipientId = isValidUuid(found.id) ? found.id : null;
-            sendFlowState.resolvedName = found.fullName || found.full_name || 'MidePay Member';
-            sendFlowState.accountNumber = rawRecipient;
-          } else if (window.MidePayDB.isProduction()) {
-            showTransferFormError('Recipient MideTag or email is not registered on MidePay.');
-            sendRecipient?.focus();
-            return;
-          } else {
-            sendFlowState.isAccountResolved = true;
-            sendFlowState.resolvedName = `${rawRecipient.replace(/^@/, '').toUpperCase()} (MidePay Verified)`;
-            sendFlowState.accountNumber = rawRecipient;
-          }
-        }
+        showTransferFormError('Verify the recipient before continuing.');
+        return;
       }
 
       // 2. Validate Amount
@@ -3662,9 +3350,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function populatePinScreen() {
-    const name = sendFlowState.resolvedName || 'ADELEKE BABATUNDE';
+    const name = sendFlowState.resolvedName || 'Recipient not verified';
     const bank = sendFlowState.selectedBank || 'OPay Digital Services';
-    const acc = sendFlowState.accountNumber || '9048291048';
+    const acc = sendFlowState.accountNumber || 'Not verified';
     const amt = sendFlowState.amount || 5000;
 
     const initials = name
@@ -4257,32 +3945,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const stored = localStorage.getItem('midepay_payment_requests');
       if (!stored) {
-        const demoRequests = [
-          {
-            id: 'req-demo-001',
-            requester_id: 'a0000000-0000-4000-8000-000000000002', // Chinedu Eze
-            payer_id: 'a0000000-0000-4000-8000-000000000001', // Olamide Olasunkanmi
-            amount: 5000,
-            note: 'Lunch at Terra Kulture',
-            status: 'pending',
-            requester: {
-              id: 'a0000000-0000-4000-8000-000000000002',
-              fullName: 'Chinedu Eze',
-              email: 'chinedu@midepay.ng',
-              phone: '08023456781',
-              tag: '@chinedu'
-            },
-            payer: {
-              id: 'a0000000-0000-4000-8000-000000000001',
-              fullName: 'Olamide Olasunkanmi',
-              email: 'olasunkanmiolamide15@gmail.com',
-              phone: '08139482019',
-              tag: '@olamide'
-            },
-            created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
-            updated_at: new Date(Date.now() - 3600000 * 2).toISOString()
-          }
-        ];
+        const demoRequests = [];
         localStorage.setItem('midepay_payment_requests', JSON.stringify(demoRequests));
       }
     } catch (e) {}
@@ -4699,61 +4362,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Primary Default Path: Instant Direct Wallet Top-Up via `concept_topup_wallet` RPC
-      if (stagingPaystackTest) { showToast('Use Paystack test checkout. Direct wallet credits remain disabled.', 'error'); return; }
-      ensureUserSession();
-      await withSubmitLock('add-money-direct', confirmTopupBtn, 'Crediting Wallet...', async (idempotencyKey) => {
-        if (!window.MidePayDB || !state.user?.id) {
-          showToast('Please sign in to your MidePay account to fund your wallet.', 'error');
-          return;
-        }
-
-        const res = await window.MidePayDB.recordDeposit({
-          userId: state.user.id,
-          amount,
-          idempotencyKey
-        });
-
-        if (!res || !res.success) {
-          showToast(res?.error || 'Unable to credit wallet on server.', 'error');
-          return;
-        }
-
-        const txRef = res.reference || `MDP-DIR-${idempotencyKey.slice(0, 8).toUpperCase()}`;
-        await rehydrateBalanceFromServer(res.newBalance ?? res.wallet?.balance);
-
-        const newTx = {
-          id: 'tx-' + Date.now(),
-          ref: txRef,
-          title: 'Instant Direct Wallet Top-Up',
-          category: 'Direct NUBAN Deposit',
-          sender: 'Providus Bank Virtual NUBAN',
-          beneficiary: state.user?.fullName || 'Account Holder',
-          narration: 'Instant Direct Wallet Top-Up (Providus NUBAN)',
-          date: 'Just now',
-          type: 'inflow',
-          amount: amount,
-          fee: 0.00,
-          status: 'Successful'
-        };
-
-        state.transactions.unshift(newTx);
-        saveUserTransactions();
-        renderDashboardTransactions();
-        if (typeof validateAmountInputs === 'function') validateAmountInputs();
-
-        modalAdd?.classList.add('hidden');
-        if (topupAmtEl) topupAmtEl.value = '10000';
-        selectGatewayProvider('direct');
-        showToast(`🎉 Credited ${formatNaira(amount)} to your MidePay wallet!`, 'success');
-        openReceiptModal(newTx);
-      });
+      showToast('Direct wallet credits are unavailable. Use the supported checkout flow.', 'error');
     });
-  }
-
-  // Quick Action simulations (Airtime, Bills, Virtual Card)
-  function promptSim(featureName, details) {
-    showToast(`Simulated: ${featureName} — ${details}`);
   }
 
   // -------------------------------------------------------------
@@ -4804,23 +4414,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return { valid: false, error: 'Authenticated Supabase session required to verify Transaction PIN.' };
     }
 
-    // Non-production local dev fallback
-    let storedPinHash = state.user?.pinHash;
-    if (!storedPinHash) {
-      const hashedPin = await hashPin(enteredPin);
-      if (state.user) {
-        state.user.pinHash = hashedPin;
-        saveAccountToRegistry(state.user);
-      }
-      showToast('🔐 4-digit Transaction PIN created & encrypted for your account!', 'success');
-      return { valid: true };
-    }
-
-    const ok = await verifyPin(enteredPin, storedPinHash);
-    if (!ok) {
-      return { valid: false, error: 'Incorrect 4-digit Transaction PIN. Please try again.' };
-    }
-    return { valid: true };
+    return { valid: false, error: 'Authenticated session required to verify Transaction PIN.' };
   }
   window.verifyOrSetupActionPin = verifyOrSetupActionPin;
 
@@ -4954,7 +4548,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // "Use My Number" auto-fill helper
   if (btnFillMyPhone) {
     btnFillMyPhone.addEventListener('click', () => {
-      const userPhone = state.user?.phone || '08031234567';
+      const userPhone = state.user?.phone || '';
       if (airtimePhoneInput) {
         airtimePhoneInput.value = userPhone;
       }
@@ -4966,7 +4560,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function openAirtimeModal(defaultTab = 'airtime') {
     ensureUserSession();
     if (airtimePhoneInput && !airtimePhoneInput.value) {
-      airtimePhoneInput.value = state.user?.phone || '08031234567';
+      airtimePhoneInput.value = state.user?.phone || '';
     }
     if (airtimePinInput) airtimePinInput.value = '';
     airtimeErrorAlert?.classList.add('hidden');
@@ -5593,25 +5187,19 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
 
   function normalizeCardRow(row, fallbackHolder = 'MIDEPAY MEMBER') {
     const currency = String(row?.currency || 'USD').toUpperCase() === 'NGN' ? 'NGN' : 'USD';
-    let fullPan = row?.card_number || '';
-    if (!fullPan) {
-      const generated = window.MidePayDB?.generateSecureCardCredentials
-        ? window.MidePayDB.generateSecureCardCredentials({ cardHolderName: fallbackHolder, prefix: '5399' })
-        : { cardNumber: '5399 0000 0000 0000', maskedPan: '5399 •••• •••• 0000', cvv: '100', expiryMonth: 11, expiryYear: new Date().getFullYear() + 3 };
-      fullPan = generated.cardNumber;
-    }
+    const fullPan = row?.card_number || '';
     const cleanDigits = String(fullPan).replace(/\s+/g, '');
     const formattedPan = cleanDigits.length === 16
       ? `${cleanDigits.slice(0, 4)} ${cleanDigits.slice(4, 8)} ${cleanDigits.slice(8, 12)} ${cleanDigits.slice(12, 16)}`
       : fullPan;
     const maskedPan = row?.masked_pan || (cleanDigits.length >= 8
       ? `${cleanDigits.slice(0, 4)} •••• •••• ${cleanDigits.slice(-4)}`
-      : '5399 •••• •••• 0000');
+      : 'Unavailable');
 
-    const expMonth = Number(row?.expiry_month) || (new Date().getMonth() + 1);
-    const expYear = Number(row?.expiry_year) || (new Date().getFullYear() + 3);
-    const expiry = `${String(expMonth).padStart(2, '0')}/${String(expYear).slice(-2)}`;
-    const cvv = String(row?.cvv || '742').padStart(3, '0').slice(0, 3);
+    const expMonth = Number(row?.expiry_month) || null;
+    const expYear = Number(row?.expiry_year) || null;
+    const expiry = expMonth && expYear ? `${String(expMonth).padStart(2, '0')}/${String(expYear).slice(-2)}` : 'Unavailable';
+    const cvv = /^\d{3,4}$/.test(String(row?.cvv || '')) ? String(row.cvv) : '';
 
     return {
       id: row?.id || ((typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `vc-${Date.now()}`),
@@ -5795,7 +5383,7 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
 
     if (!card) {
       if (cardHolderName) cardHolderName.textContent = (state.user?.fullName || 'ACCOUNT HOLDER').toUpperCase();
-      if (cardPanDisplay) cardPanDisplay.textContent = '5399 •••• •••• ••••';
+      if (cardPanDisplay) cardPanDisplay.textContent = 'Unavailable';
       if (cardCvvVal) cardCvvVal.textContent = '•••';
       if (cardBalanceDisplay) cardBalanceDisplay.textContent = isUsd ? '$0.00' : '₦0.00';
       renderCardSubscriptions(virtualCardState.activeCurrency, 0);
@@ -6334,13 +5922,7 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
     }
 
     if (!isProd && adminWaitlistEntries.length === 0) {
-      adminWaitlistEntries = [
-        { email: 'investor.relations@ventures.ng', date: '2026-09-24T14:20:00Z', source: 'Investor Portal' },
-        { email: 'temitope.ade@flutterwave.com', date: '2026-09-23T09:15:00Z', source: 'Fintech Waitlist' },
-        { email: 'chukwudi.okafor@stanbic.com', date: '2026-09-22T18:40:00Z', source: 'Direct Lead' },
-        { email: 'zainab.danladi@kuda.com', date: '2026-09-21T11:05:00Z', source: 'Mobile Campaign' },
-        { email: 'folake.lawal@paystack.com', date: '2026-09-20T16:50:00Z', source: 'Landing Waitlist' }
-      ];
+      adminWaitlistEntries = [];
     }
 
     // 4. Update KPI Executive Metric Displays
