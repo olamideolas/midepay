@@ -18,7 +18,11 @@ function prepare({url,key,output}){
   let text=fs.readFileSync(source,'utf8').replaceAll(PRODUCTION_REF,'ajbhsmcosxgymrtawlmd');if(oldKey)text=text.replaceAll(oldKey,key);
   // Public previews must not export the prototype's embedded member/ledger fixtures.
   if(name==='app.js'){
-   text=text.replace(/const DEFAULT_DEMO_TRANSACTIONS = \[[\s\S]*?\r?\n\];/,'const DEFAULT_DEMO_TRANSACTIONS = [];')
+   text=text.replace(/heroBalance: [0-9.]+,/, 'heroBalance: 0,')
+    .replace(/dashBalance: [0-9.]+,/, 'dashBalance: 0,')
+    .replace(/cardNumber: '5399 0000 0000 0000', maskedPan: '5399 •••• •••• 0000', cvv: '100'/, "cardNumber: '', maskedPan: 'Unavailable', cvv: ''")
+    .replace("String(row?.cvv || '742')", "String(row?.cvv || '')")
+    .replace(/const DEFAULT_DEMO_TRANSACTIONS = \[[\s\S]*?\r?\n\];/,'const DEFAULT_DEMO_TRANSACTIONS = [];')
     .replace(/const BUILTIN_REGISTERED_ACCOUNTS = \[[\s\S]*?\r?\n\];/,'const BUILTIN_REGISTERED_ACCOUNTS = [];')
     .replace('const DEFAULT_PREVIEW_USER = BUILTIN_REGISTERED_ACCOUNTS[0];','const DEFAULT_PREVIEW_USER = {};')
     .replace(/const demoRequests = \[[\s\S]*?\r?\n        \];/,'const demoRequests = [];')
