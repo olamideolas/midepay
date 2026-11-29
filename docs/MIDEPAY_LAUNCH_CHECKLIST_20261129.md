@@ -6,9 +6,9 @@ The owner confirmed on 29 November that no domain, live-service approval, regist
 
 | Workstream | Current evidence | Remaining acceptance / owner |
 |---|---|---|
-| Prototype cleanup | Removed embedded member/password/history/waitlist/beneficiary fixtures, generated recipient names, cached-password authentication, offline executive authorization, fake KYC upgrade and direct-credit UI path. Missing card data no longer creates PAN/CVV/expiry. | Check the cleaned staging deployment in a browser. Other local-development code remains in the service layer and is not a live issuer integration. |
+| Prototype cleanup | Removed embedded member/password/history/waitlist/beneficiary fixtures, generated recipient names, cached-password authentication, offline executive authorization, fake KYC upgrade and direct-credit UI path. Missing card data no longer creates PAN/CVV/expiry. | Cleaned staging was checked in the browser: the existing test balance/activity load; unissued cards show no sample expiry/limit and controls are disabled. Other local-development code remains in the service layer and is not a live issuer integration. |
 | Authentication and PIN | Local OTP, recovery, active-session, logout and PIN lockout suites pass. Owner previously reported successful signup, email verification, PIN setup and password recovery. | Independent multi-device revocation, abuse and recovery exercises; enable leaked-password protection where supported. |
-| Account isolation | 11 deferred-response race cases pass. | Current frontend acceptance on staging; this does not cancel previously authorized backend operations. |
+| Account isolation | 11 deferred-response race cases pass. | Updated staging dashboard reload passed. The deterministic account-switch cases are local tests; this does not cancel previously authorized backend operations. |
 | Deposits | Local provider pipeline, amount boundaries, webhook signatures, reconciliation and duplicate tests pass. Owner previously observed a credited TEST payment with no duplicate. | Retain hosted payment/webhook/journal evidence for a fresh end-to-end acceptance run. No live deposit trial is authorized. |
 | Transfers | Local atomicity, session and payout boundary suites pass. Submit now re-verifies the actual recipient and rejects stale input/account/bank results. | Controlled hosted TEST payout round trip remains incomplete (owner previously skipped it). Payout dispatch remains off. |
 | Refunds and treasury | Local accounting/approval tests pass; insufficient funds must remain manual review. | Hosted lifecycle acceptance and independent second approver. Owner currently chose only one operator; adjustments stay off. |
@@ -37,3 +37,11 @@ The owner confirmed on 29 November that no domain, live-service approval, regist
 4. When ready, complete the hosted TEST payout and refund acceptance exercises with your own private PIN/MFA entry. A second independent approver is required before enabling dual-approved financial adjustments.
 
 References: [Paystack transfer lifecycle](https://paystack.com/docs/transfers/single-transfers/), [Paystack test payments](https://paystack.com/docs/payments/test-payments/), [Supabase backup scope](https://supabase.com/docs/guides/platform/backups), [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+
+## Staging delivery
+
+The earlier automatic upload rejection was resolved by removing the remaining named beneficiary fixtures and generated-recipient fallbacks from source, then rerunning artifact checks. The newly cleaned uploads were accepted. Main cleanup commit 589f4e1 passed GitHub run 46207152838. Follow-up card correction e895d4f is deployed as preview dpl_xx3Gg8aDnRvWDY6pey1xyCvU4vAo (target null), with stable staging alias https://midepay-staging-ola-f90f.vercel.app/. No production alias or database was changed.
+
+Browser acceptance: existing NGN5000 test wallet balance and original Paystack funding activity loaded after reload. Empty cards show Not issued, Unavailable PAN/expiry/balance/limit, no issuer logo, and disabled create/reveal/copy/freeze/fund/limit controls. No login, PIN, transfer, refund or payment was submitted during browser checks. Affected runtime, launch-source, race and packaging suites pass after the card correction.
+
+GitHub final-code run: https://github.com/olamideolas/midepay/actions/runs/46207428317. Completed successfully for e895d4f, including the independent native PostgreSQL concurrency/restore checks and the full regression set. This remains staging evidence, not production release approval.
