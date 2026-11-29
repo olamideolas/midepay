@@ -1517,6 +1517,10 @@ async function runAssertions() {
     /^90\d{8}$/.test(userANuban) &&
     userANuban === userAModalNuban &&
     userACardsInQuarantine.length === 0 &&
+    elementsById.get('card-expiry-val').textContent === 'Unavailable' &&
+    elementsById.get('card-status-badge').textContent === 'Not issued' &&
+    elementsById.get('btn-fund-card-modal').disabled === true &&
+    elementsById.get('btn-create-virtual-card').disabled === true &&
     elementsById.get('card-pan-display').textContent === 'Unavailable',
     `Completing 4-Digit PIN setup unlocks User A NUBAN (${userANuban}) with 0 plaintext PAN/CVV cards persisted (PCI Quarantine)`
   );

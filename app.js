@@ -5380,13 +5380,26 @@ MidePay Technologies Ltd (CBN Sandbox Partner)
     const isUsd = virtualCardState.activeCurrency === 'USD';
     const card = getActiveVirtualCard();
     renderCardSelectorPills();
+    const quarantined = window.MidePayDB?.isFinancialQuarantined?.() !== false;
+    for (const control of [btnFreezeCard, btnFundCardModal, btnEditCardLimit, btnSaveCardLimit]) {
+      if (control) control.disabled = !card || quarantined;
+    }
+    if (btnCreateVirtualCard) btnCreateVirtualCard.disabled = quarantined;
+    for (const control of [btnTogglePan, btnToggleCvv, btnCopyCard]) {
+      if (control) control.disabled = !card;
+    }
 
     if (!card) {
       if (cardHolderName) cardHolderName.textContent = (state.user?.fullName || 'ACCOUNT HOLDER').toUpperCase();
       if (cardPanDisplay) cardPanDisplay.textContent = 'Unavailable';
       if (cardCvvVal) cardCvvVal.textContent = '•••';
-      if (cardBalanceDisplay) cardBalanceDisplay.textContent = isUsd ? '$0.00' : '₦0.00';
-      renderCardSubscriptions(virtualCardState.activeCurrency, 0);
+      if (cardBalanceDisplay) cardBalanceDisplay.textContent = 'Unavailable';
+      if (cardExpiryVal) cardExpiryVal.textContent = 'Unavailable';
+      if (cardStatusBadge) cardStatusBadge.textContent = 'Not issued';
+      if (cardLimitVal) cardLimitVal.textContent = 'Unavailable';
+      if (cardSpentSubtext) cardSpentSubtext.textContent = 'Card issuance is not connected in this preview.';
+      if (cardNetworkLogo) cardNetworkLogo.innerHTML = '';
+      if (cardMiniTxList) cardMiniTxList.textContent = 'No card has been issued. Funding and card controls are unavailable.';
       return;
     }
 
