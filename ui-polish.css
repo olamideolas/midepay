@@ -428,3 +428,13 @@
 }
 @media(prefers-reduced-motion:reduce){.midepay-ui *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media print{.workspace-nav,.auth-editorial{display:none!important}}
+/* Finishing contrast and small-screen details found in visual review. */
+.midepay-ui .phone-screen-content{background:var(--ui-panel)}
+.midepay-ui .country-prefix{display:flex;align-items:center;align-self:stretch;background:var(--ui-soft);color:var(--text-primary);font-size:13px;font-weight:650;border-right:1px solid var(--border-subtle);border-radius:12px 0 0 12px}
+.midepay-ui .account-setup-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:11px}
+.midepay-ui .account-setup-steps li{gap:5px;white-space:nowrap;min-width:0}
+.midepay-ui .account-setup-steps span{width:22px;height:22px;font-size:10px}
+.midepay-ui .account-setup-steps [aria-current="step"] span{color:var(--text-inverse)}
+.midepay-ui .site-footer{background:var(--ui-soft);border-top:1px solid var(--border-subtle)}
+.midepay-ui .footer-link,.midepay-ui .footer-bio{color:var(--text-secondary)}
+.midepay-ui .dashboard-header-bar,.midepay-ui .dash-quick-section,.midepay-ui .dash-tx-card{scroll-margin-top:100px}
