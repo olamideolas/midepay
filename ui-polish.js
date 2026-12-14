@@ -55,3 +55,31 @@
  if(retry)retry.addEventListener('click',async()=>{if(retry.disabled)return;retry.disabled=true;try{await window.loadDashboardData();}finally{retry.disabled=false;}});
  refreshDialog();
 })();
+
+/* Presentation-only section navigation. Existing buttons retain all account and permission checks. */
+(function(){
+ 'use strict';
+ const dashboard=document.getElementById('view-dashboard');
+ const container=dashboard?.querySelector('.dashboard-container');
+ if(container&&!document.getElementById('wallet-section-nav')){
+  const nav=document.createElement('nav');nav.id='wallet-section-nav';nav.className='workspace-nav';nav.setAttribute('aria-label','Wallet navigation');
+  const icons={Wallet:'<path d="M3 9h18v11H3zM3 9V5h14v4M16 13h5v4h-5z"/>',Activity:'<path d="M4 5h16M4 12h10M4 19h16"/><circle cx="19" cy="12" r="2"/>',Cards:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h4"/>',Tools:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/>'};
+  for(const label of ['Wallet','Activity','Cards','Tools']){
+   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',label==='Cards'?'Open card preview':'Go to '+label.toLowerCase());
+   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[label]+'</svg><span>'+label+'</span>';
+   if(label==='Wallet')button.setAttribute('aria-current','page');
+   button.addEventListener('click',()=>{
+    if(dashboard.classList.contains('dashboard-pin-locked'))return;
+    if(label==='Cards'){document.getElementById('qa-card')?.click();return;}
+    nav.querySelectorAll('button').forEach(b=>b.removeAttribute('aria-current'));button.setAttribute('aria-current','page');
+    const target=label==='Activity'?dashboard.querySelector('.dash-tx-card'):label==='Tools'?dashboard.querySelector('.dash-quick-section'):dashboard.querySelector('.dashboard-header-bar');
+    target?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+   });nav.append(button);
+  }container.append(nav);
+ }
+ document.querySelectorAll('.auth-page-wrapper').forEach(wrapper=>{
+  const aside=document.createElement('aside');aside.className='auth-editorial';
+  aside.innerHTML='<span class="editorial-eyebrow">A little more everyday ease</span><h2>A fresh perspective<br>on your money.</h2><p>One clear space for your wallet and the things you want to do next.</p><ol><li>Create your account</li><li>Verify your email</li><li>Explore your test wallet</li></ol><p>Demo environment. No real money or live bank transfers.</p>';
+  wrapper.prepend(aside);
+ });
+})();

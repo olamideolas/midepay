@@ -302,3 +302,129 @@
 .midepay-ui .dashboard-data-notice{order:-2;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--border-medium);border-radius:12px;background:var(--ui-panel);color:var(--text-secondary);font-size:13px}
 .midepay-ui .dashboard-data-notice.hidden{display:none}.midepay-ui .dashboard-data-notice button{flex-shrink:0;min-height:40px}
 @media(max-width:520px){.midepay-ui .dashboard-data-notice{align-items:flex-start;font-size:12px;gap:10px}}
+
+/* Studio refresh — clear surfaces, forest accents and a consistent type scale. */
+:root,[data-theme="dark"]{
+ --bg-main:#0c1715;--bg-surface:#13221e;--bg-surface-elevated:#1b3029;
+ --bg-input:#10201b;--bg-input-focus:#182c25;--text-primary:#f2f5ee;
+ --text-secondary:#b2c2b8;--text-muted:#91a69a;--primary-emerald:#b6e4be;
+ --primary-emerald-hover:#d0efd4;--text-inverse:#103b2d;--border-subtle:#263d33;
+ --border-medium:#3c584a;--header-bg:rgba(12,23,21,.96);--modal-bg:#13221e;
+ --ui-panel:#13221e;--ui-soft:#1b3029;--ui-shadow:0 10px 35px #00000014;
+ --ui-wallet:linear-gradient(120deg,#164f3d,#0e3429);--border-emerald:#7eaf91;
+}
+[data-theme="light"]{
+ --bg-main:#f5f5ef;--bg-surface:#ffffff;--bg-surface-elevated:#eef2e9;
+ --bg-input:#fafbf7;--bg-input-focus:#fff;--text-primary:#18382b;
+ --text-secondary:#52665a;--text-muted:#6f7d70;--primary-emerald:#185b43;
+ --primary-emerald-hover:#104733;--text-inverse:#ffffff;--border-subtle:#dfe5d9;
+ --border-medium:#c8d2c2;--header-bg:rgba(245,245,239,.96);--modal-bg:#ffffff;
+ --ui-panel:#ffffff;--ui-soft:#edf1e7;--ui-shadow:0 8px 32px #24392706;
+ --ui-wallet:linear-gradient(120deg,#164f3d,#0e3429);--border-emerald:#6b987c;
+}
+.midepay-ui{font-feature-settings:"ss01";line-height:1.6;-webkit-font-smoothing:antialiased}
+.midepay-ui .container{width:min(1180px,calc(100% - 64px))}
+.midepay-ui .site-header{height:76px;min-height:76px;backdrop-filter:blur(20px)}
+.midepay-ui .brand-text-name{font-weight:800;letter-spacing:-1.1px}
+.midepay-ui .brand-text-sub{display:none}
+.midepay-ui .nav-concept-pill{border-radius:20px;padding:5px 11px;letter-spacing:.03em}
+.midepay-ui .btn{border-radius:12px;min-height:44px;font-size:14px;font-weight:650}
+.midepay-ui .hero-section{padding:88px 0 92px;background:none}
+.midepay-ui .hero-container{gap:90px;grid-template-columns:1.1fr .9fr}
+.midepay-ui .hero-title{font-size:clamp(46px,5.6vw,76px);line-height:1.04;letter-spacing:-.065em;font-weight:750;margin:26px 0}
+.midepay-ui .hero-title .gradient-text{background:none;color:var(--primary-emerald);-webkit-text-fill-color:currentColor}
+.midepay-ui .hero-description{font-size:17px;line-height:1.8;max-width:500px}
+.midepay-ui .hero-badge{border:0;background:var(--ui-soft);border-radius:25px;padding:8px 14px}
+.midepay-ui .hero-cta-group{margin:32px 0 24px;gap:12px}
+.midepay-ui .hero-cta-group .btn{min-height:54px;padding:16px 23px;font-size:15px}
+.midepay-ui .hero-trust-strip{font-size:12px;line-height:1.7}
+.midepay-ui .hero-stats{margin-top:35px;padding-top:24px;gap:30px}
+.midepay-ui .hero-glow-drift,.midepay-ui .hero-glow-secondary{display:none}
+.midepay-ui .phone-frame{border:7px solid #263b30;border-radius:40px;background:var(--bg-surface);box-shadow:0 28px 65px #0b261a20;transform:rotate(-3deg);max-width:370px;margin:auto}
+.midepay-ui .phone-screen{background:var(--bg-surface)}
+.midepay-ui .phone-balance-card{background:var(--ui-wallet);border:0;color:#f3f7ed;border-radius:22px}
+.midepay-ui .phone-balance-card :is(.balance-label,.account-tag-label,.bank-partner){color:#c3d8c7}
+.midepay-ui .phone-balance-card :is(.balance-amount,.account-tag-val){color:#fff}
+.midepay-ui .preview-header{font-size:13px;font-weight:650}
+.midepay-ui .preview-empty{padding:25px 15px;text-align:center;border:1px dashed var(--border-medium);border-radius:15px;font-size:12px;color:var(--text-secondary);margin-top:14px}
+.midepay-ui .preview-empty strong{display:block;color:var(--text-primary);font-size:14px;margin-bottom:6px}
+.midepay-ui .hero-phone-caption{font-size:11px;color:var(--text-muted)}
+.midepay-ui .section-header{margin-bottom:40px}.midepay-ui .section-title{font-weight:700;letter-spacing:-.045em}
+.midepay-ui .feature-card{padding:28px;border-radius:20px;box-shadow:none}
+.midepay-ui .feature-card h3{font-size:19px}.midepay-ui .feature-card p{font-size:14px;line-height:1.8}
+.midepay-ui .dashboard-container{max-width:1120px;padding-top:38px;padding-bottom:60px}
+.midepay-ui .dash-greeting{font-size:34px;font-weight:700;letter-spacing:-.045em}
+.midepay-ui .dashboard-demo-banner{background:var(--ui-soft);border:0;border-radius:12px;padding:12px 16px}
+.midepay-ui .dashboard-demo-banner .banner-text{font-size:12px}
+.midepay-ui .dash-workspace-switcher{padding:5px;border:1px solid var(--border-subtle);border-radius:13px;background:var(--ui-panel);width:max-content}
+.midepay-ui .dash-workspace-btn{border-radius:9px;font-size:13px;min-height:38px}
+.midepay-ui .dashboard-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px}
+.midepay-ui .dash-balance-card{padding:30px;border-radius:26px;background:var(--ui-wallet)!important;border:0;box-shadow:0 16px 32px #0c302715;color:#fff}
+.midepay-ui .dash-balance-card .card-glow-bg{display:none}
+.midepay-ui .dash-balance-card :is(.brand-chip,.dash-balance-amount,.acc-number,.acc-tag,.balance-toggle-btn){color:#f5f8ee}
+.midepay-ui .dash-balance-card :is(.dash-balance-caption,.acc-detail-label,.cbn-limit-header,.cbn-limit-header strong){color:#c0d7c9}
+.midepay-ui .dash-balance-amount{font-size:52px;font-weight:650;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.midepay-ui .dash-balance-caption{font-size:13px}.midepay-ui .dash-card-header{margin-bottom:30px}
+.midepay-ui .dash-balance-card .cbn-tier-badge{background:#ffffff12;border:1px solid #ffffff25;color:#e0eedf;border-radius:20px;font-size:10px;padding:6px 10px}
+.midepay-ui .dash-balance-card .currency-tag{background:#ffffff18;color:#e1eddb;border:0;border-radius:7px}
+.midepay-ui .dash-balance-card .cbn-limit-meter,.midepay-ui .dash-balance-card .dash-account-details{border-color:#ffffff20}
+.midepay-ui .dash-balance-card .btn-upgrade-tier{color:#d0eccf}
+.midepay-ui .dash-balance-card .btn-copy-acc{background:#ffffff0d;color:#e4eee3;border-color:#ffffff25;min-height:32px}
+.midepay-ui .dash-balance-card .dash-card-buttons .btn{border-color:#ffffff38;color:#f1f8ed;min-height:48px;font-size:13px;border-radius:12px}
+.midepay-ui .dash-balance-card #btn-open-add-modal{background:#d0efb1;color:#12392a;border-color:#d0efb1}
+.midepay-ui .dash-action-grid{gap:12px}.midepay-ui .dash-action-card{min-height:88px;padding:17px;border-radius:16px;grid-template-columns:38px 1fr;gap:3px 12px}
+.midepay-ui .qa-icon-wrap{width:38px;height:38px;background:var(--ui-soft);border-radius:12px;color:var(--primary-emerald)}
+.midepay-ui .qa-title{font-size:13px;font-weight:650}.midepay-ui .qa-desc{font-size:11px}
+.midepay-ui .dash-tx-card{padding:26px;border-radius:22px;box-shadow:none}
+.midepay-ui .dash-section-title{font-size:19px;font-weight:650}.midepay-ui .dash-tx-title{font-size:14px}.midepay-ui .dash-tx-meta{font-size:12px}.midepay-ui .dash-tx-val{font-size:15px}
+.midepay-ui .dash-tx-item{padding:20px 0;gap:12px}.midepay-ui .tx-badge-icon{width:40px;height:40px;min-width:40px;border-radius:14px}
+.midepay-ui .tx-filter-pills{border-radius:11px}.midepay-ui .tx-filter-pill{font-size:12px;min-height:38px;padding:9px}
+.midepay-ui .midesave-widget-card{border-radius:20px;padding:22px;background:var(--ui-soft);box-shadow:none}
+.midepay-ui .auth-page-wrapper{background:none;padding:56px 24px 72px;gap:90px;justify-content:center}
+.midepay-ui .auth-card{padding:38px;max-width:480px;border-radius:24px;box-shadow:0 16px 65px #183d2908}
+.midepay-ui .auth-title{font-size:32px;line-height:1.15}.midepay-ui .auth-subtitle{font-size:14px}
+.midepay-ui .form-label{font-size:13px;margin-bottom:9px}.midepay-ui .form-input{min-height:54px;height:54px;border-radius:12px;font-size:16px;padding:14px 16px}
+.midepay-ui .form-hint{font-size:12px}.midepay-ui .auth-footer{font-size:13px}
+.midepay-ui .modal-box{border-radius:25px;padding:28px;box-shadow:0 24px 100px #061b2040}
+.midepay-ui .modal-title{font-size:24px}.midepay-ui .modal-close-btn{width:40px;height:40px;border-radius:50%}
+.midepay-ui .funding-nuban-box{border-radius:16px;padding:18px}.midepay-ui .fund-label{font-size:12px}.midepay-ui .fund-bank-name{font-size:12px}
+.midepay-ui .fund-nuban-code{font-size:25px;letter-spacing:.05em}
+.midepay-ui .amount-tag-btn{min-height:42px;font-size:12px;border-radius:10px}
+.midepay-ui .otp-input{font-size:22px;border-radius:12px}
+.workspace-nav{display:flex;gap:6px;order:-1;margin:0 0 24px;padding-bottom:14px;border-bottom:1px solid var(--border-subtle)}
+.workspace-nav button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 17px;border:0;border-radius:11px;background:transparent;color:var(--text-secondary);font:600 13px var(--font-body);cursor:pointer}
+.workspace-nav button:hover,.workspace-nav button[aria-current="page"]{background:var(--ui-soft);color:var(--text-primary)}
+.workspace-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.auth-editorial{display:none;max-width:380px;color:var(--text-secondary)}
+.auth-editorial .editorial-eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--primary-emerald)}
+.auth-editorial h2{font-size:46px;line-height:1.08;letter-spacing:-.055em;font-weight:650;margin:24px 0;color:var(--text-primary)}
+.auth-editorial p{font-size:15px;line-height:1.8}.auth-editorial ol{list-style:none;padding:0;margin:30px 0;counter-reset:steps}
+.auth-editorial li{counter-increment:steps;display:flex;align-items:center;gap:14px;margin:18px 0;font-size:13px}
+.auth-editorial li:before{content:counter(steps,decimal-leading-zero);display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border-medium);border-radius:50%;font-size:11px;color:var(--primary-emerald)}
+@media(min-width:1050px){.auth-page-wrapper .auth-editorial{display:block}.midepay-ui .auth-page-wrapper{display:flex;align-items:center}}
+@media(max-width:960px){.midepay-ui .hero-container{grid-template-columns:1fr;gap:50px}.midepay-ui .hero-title{font-size:60px}.midepay-ui .phone-frame{transform:none;max-width:350px}.midepay-ui .hero-section{padding:56px 0}.midepay-ui .dashboard-grid{grid-template-columns:1fr}.midepay-ui .dashboard-container{max-width:720px}.midepay-ui .dash-action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ .midepay-ui .container{width:calc(100% - 36px)}.midepay-ui .site-header{height:68px;min-height:68px}
+ .midepay-ui .brand-text-name{font-size:24px}.midepay-ui .brand-logo-mark{width:30px;height:30px}
+ .midepay-ui .hero-section{padding:40px 0 56px}.midepay-ui .hero-title{font-size:46px;line-height:1.08;text-align:left;letter-spacing:-.055em;margin:22px 0}
+ .midepay-ui .hero-description{text-align:left;font-size:15px;line-height:1.8}.midepay-ui .hero-content{text-align:left}
+ .midepay-ui .hero-badge{font-size:10px}.midepay-ui .hero-cta-group{justify-content:flex-start;gap:10px}.midepay-ui .hero-cta-group .btn{min-height:50px;font-size:13px;padding:13px 17px}
+ .midepay-ui .hero-trust-strip{font-size:11px;text-align:left;justify-content:flex-start}.midepay-ui .hero-stats{gap:22px;text-align:left;justify-content:flex-start}
+ .midepay-ui .phone-frame{max-width:340px;width:100%;border-width:5px;border-radius:32px}
+ .midepay-ui .dashboard-container{padding-top:24px;padding-bottom:108px}.midepay-ui .dash-greeting{font-size:28px}
+ .midepay-ui .dashboard-demo-banner .banner-text{font-size:11px}.midepay-ui .dash-balance-card{padding:23px;border-radius:23px}
+ .midepay-ui .dash-balance-amount{font-size:44px}.midepay-ui .dash-balance-caption{font-size:12px}.midepay-ui .dash-card-header{margin-bottom:26px}
+ .midepay-ui .dash-account-details{padding:17px 0;gap:14px}.midepay-ui #dash-nuban-text{font-size:14px}.midepay-ui .acc-detail-label{font-size:11px}
+ .midepay-ui .dash-card-buttons .btn{font-size:12px;min-height:46px;padding:10px 7px}.midepay-ui .dash-card-buttons svg{width:16px;height:16px}
+ .midepay-ui .dash-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.midepay-ui .dash-action-card{min-height:82px;padding:14px;grid-template-columns:32px 1fr;gap:3px 9px}.midepay-ui .qa-icon-wrap{width:32px;height:32px}
+ .midepay-ui .qa-title{font-size:12px}.midepay-ui .qa-desc{font-size:10px}.midepay-ui .dash-tx-card{padding:20px;border-radius:20px}
+ .midepay-ui .dash-tx-title{font-size:13px}.midepay-ui .dash-tx-meta{font-size:11px}.midepay-ui .dash-tx-val{font-size:14px}.midepay-ui .tx-filter-pill{font-size:11px}
+ .workspace-nav{position:fixed;bottom:12px;bottom:max(12px,env(safe-area-inset-bottom));left:18px;right:18px;z-index:40;justify-content:space-around;margin:0;padding:7px;background:var(--ui-panel);border:1px solid var(--border-subtle);border-radius:22px;box-shadow:0 8px 45px #071c2226}
+ .workspace-nav button{flex:1;flex-direction:column;gap:4px;padding:7px 4px;min-height:53px;font-size:10px;border-radius:15px}.workspace-nav svg{width:20px;height:20px}
+ .midepay-ui .auth-page-wrapper{padding:28px 18px 48px;min-height:calc(100svh - 68px)}.midepay-ui .auth-card{padding:28px 23px;border-radius:22px}
+ .midepay-ui .auth-title{font-size:28px}.midepay-ui .auth-subtitle{font-size:13px}.midepay-ui .form-input{font-size:16px;min-height:52px}
+ .midepay-ui .modal-overlay{padding:14px}.midepay-ui .modal-box{padding:23px;border-radius:23px;max-height:calc(100dvh - 28px)}.midepay-ui .modal-title{font-size:23px}
+ .midepay-ui .modal-close-btn{width:38px;height:38px}.midepay-ui .form-label{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.midepay-ui *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{.workspace-nav,.auth-editorial{display:none!important}}
